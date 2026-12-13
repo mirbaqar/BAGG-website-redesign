@@ -37,6 +37,9 @@ use the editor.
 - Public settings queries use the explicit `public_site_settings` projection; only organizers read the base settings table, so private contact details never reach public pages.
 - Visitors obtain media links through `media.functions.ts`, which checks requested paths against public content before privileged signing; direct storage reads are organizer-only to prevent bucket enumeration and unpublished downloads.
 - Tournament status and "next tournament" rules live in `src/lib/tournaments.ts` with tests in `src/test/tournaments.test.ts`; dates are compared as YYYY-MM-DD in Pacific time (`src/lib/dates.ts`) so server and browser render the same.
-- BlueGolf is the source for registration, live scoring and standings: link or embed it via `BlueGolfEmbed`. The only copied data is each tournament's summary (format, flight winners, final scores) in `tournaments`, at the owner's request, because BlueGolf blocks in-page display; winners are stored one line per flight as `Flight | Winner | Score` and read by `parseWinners`.
+- BlueGolf remains the official source; copy tournament summaries into `tournaments` and POY snapshots into `poy_standings` because direct embedding is blocked. Preserve official POY rank and points; do not derive overall tournament winners from POY contest places.
+- POY outcomes use `Date | Tournament | Place | Points | Score` lines; `src/lib/standings.ts` derives wins (1 and T1) and top tens (including wins and T10), with tests in `src/test/standings.test.ts`. Missing breakdowns display unavailable metrics, not zero.
 - Organizer screens are driven by field lists in `src/routes/admin.tsx` through `ResourceManager`; add a field there rather than writing a new form.
 - BlueGolf season schedule links are built per year in `src/lib/bluegolf.ts` (current and previous year only, missing years); the Tournaments page shows the current year on the page and links the previous year straight to BlueGolf in a new tab, so a new year needs no content change.
+
+- Organizer numeric fields accept an optional `step`; POY points use decimal precision so official fractional totals remain editable.

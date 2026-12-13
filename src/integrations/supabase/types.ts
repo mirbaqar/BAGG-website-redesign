@@ -173,6 +173,46 @@ export type Database = {
         }
         Relationships: []
       }
+      poy_standings: {
+        Row: {
+          details_available: boolean
+          events_played: number
+          id: string
+          player_key: string
+          player_name: string
+          points: number
+          rank: number
+          refreshed_on: string
+          results: string
+          season: number
+        }
+        ComputedFields: never
+        Insert: {
+          details_available?: boolean
+          events_played?: number
+          id?: string
+          player_key: string
+          player_name: string
+          points?: number
+          rank?: number
+          refreshed_on?: string
+          results?: string
+          season: number
+        }
+        Update: {
+          details_available?: boolean
+          events_played?: number
+          id?: string
+          player_key?: string
+          player_name?: string
+          points?: number
+          rank?: number
+          refreshed_on?: string
+          results?: string
+          season?: number
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           announcement: string

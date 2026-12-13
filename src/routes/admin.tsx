@@ -20,6 +20,7 @@ const TABS = [
   { id: "news", label: "Club news" },
   { id: "photos", label: "Photos & videos" },
   { id: "honors", label: "Season honors" },
+  { id: "standings", label: "POY standings" },
   { id: "settings", label: "BlueGolf & links" },
   { id: "organizers", label: "Organizers" },
 ] as const;
@@ -90,6 +91,18 @@ const SETTINGS_FIELDS: Field[] = [
   { name: "handbook_url", label: "Club handbook link", type: "url" },
   { name: "contact_email", label: "Private contact email", type: "text", help: "Only organizers can read this address. It is never shown on the public website." },
   { name: "public_contact_email", label: "Public contact email", type: "text", help: "Optional. This address is visible to everyone through the Contact us button." },
+];
+
+const STANDINGS_FIELDS: Field[] = [
+  { name: "season", label: "Season (year)", type: "number", required: true },
+  { name: "player_key", label: "BlueGolf player ID", type: "text", required: true },
+  { name: "player_name", label: "Player name", type: "text", required: true },
+  { name: "rank", label: "Official rank", type: "number", required: true },
+  { name: "events_played", label: "Events played", type: "number", required: true },
+  { name: "points", label: "Official total points", type: "number", step: "0.01", required: true },
+  { name: "results", label: "Tournament outcomes", type: "textarea", help: "One line per event: Date | Tournament | Place | Points | Score. Example: Feb 15 | Desi Masters 2026 | T1 | 175 | 72. Wins and top tens are calculated from these places." },
+  { name: "details_available", label: "Tournament details verified", type: "checkbox" },
+  { name: "refreshed_on", label: "Last checked on BlueGolf", type: "date", required: true },
 ];
 
 function AdminPage() {
@@ -186,6 +199,7 @@ function AdminPage() {
           />
         ) : null}
         {active === "settings" ? <SettingsManager /> : null}
+        {active === "standings" ? <ResourceManager table="poy_standings" singular="player standing" intro="Copied BlueGolf standings. Keep the official points total and update tournament outcomes to recalculate wins and top tens." fields={STANDINGS_FIELDS} orderBy="rank" ascending defaults={{ season: new Date().getFullYear(), refreshed_on: new Date().toLocaleDateString("en-CA"), details_available: true }} titleOf={(r) => str(r["player_name"])} subtitleOf={(r) => `${String(r["season"])} · #${String(r["rank"])} · ${String(r["points"])} points`} /> : null}
         {active === "organizers" ? <OrganizersManager /> : null}
       </div>
     </div>

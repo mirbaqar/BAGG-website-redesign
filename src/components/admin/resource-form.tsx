@@ -18,6 +18,7 @@ export interface Field {
   required?: boolean;
   help?: string;
   placeholder?: string;
+  step?: string;
   options?: { value: string; label: string }[];
 }
 
@@ -173,6 +174,7 @@ export function ResourceForm({
               <Input
                 id={id}
                 type={f.type === "url" ? "url" : f.type}
+                step={f.step}
                 required={f.required === true}
                 value={text}
                 placeholder={f.placeholder}

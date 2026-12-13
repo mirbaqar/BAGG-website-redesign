@@ -7,3 +7,7 @@
 - [x] Checked on desktop and phone sizes
 - [ ] Waiting on the club: 2027 tournament dates and BlueGolf links, entered under Manage site
 - [ ] Waiting on the club: confirm BlueGolf pages display inside the site for members (showed "403 Forbidden" from the test environment)
+
+- [x] Copy verified 2026 POY standings and player results into Lovable Cloud.
+- [x] Add compact standings with player details, wins and top tens, plus organizer editing.
+- [x] Verify scoring rules and the standings page on desktop and phone.

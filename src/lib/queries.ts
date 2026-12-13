@@ -15,6 +15,16 @@ export type AlbumWithCount = Album & { item_count: number };
 
 const staleTime = 5 * 60_000;
 
+export const standingsQuery = queryOptions({
+  queryKey: ["poy_standings"],
+  staleTime,
+  queryFn: async (): Promise<Tables<"poy_standings">[]> => {
+    const { data, error } = await supabase.from("poy_standings").select("*").order("season", { ascending: false }).order("rank");
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   staleTime,

@@ -5,6 +5,21 @@ const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 const headers = { apikey: key };
 
 describe("Public access boundaries", () => {
+  it("keeps standings readable for visitors", async () => {
+    const response = await fetch(`${base}/rest/v1/poy_standings?select=player_name,points&limit=1`, { headers });
+    expect(response.status).toBe(200);
+    const rows = await response.json() as Record<string, unknown>[];
+    expect(rows.length).toBe(1);
+    expect(rows[0]).toHaveProperty("points");
+  });
+
+  it("rejects visitor changes to standings", async () => {
+    const response = await fetch(`${base}/rest/v1/poy_standings`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ season: 2026, player_key: "security-test-denied", player_name: "Denied" }),
+    });
+    expect(response.status).toBe(401);
+  });
   it("denies visitors access to full award records", async () => {
     const response = await fetch(`${base}/rest/v1/honors?select=*`, { headers });
     expect(response.status).toBe(401);
