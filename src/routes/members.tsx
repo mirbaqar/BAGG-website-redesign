@@ -8,14 +8,15 @@ import { RouteError, RouteNotFound } from "@/components/route-states";
 import { PageIntro } from "@/components/site-chrome";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
-import { matchesMember, MEMBER_SORTS, memberCareer, sortMembers, type MemberSort } from "@/lib/members";
+import { defaultDescending, matchesMember, MEMBER_SORTS, memberCareer, sortMembers, type MemberSort } from "@/lib/members";
 import { memberContactsQuery, membersQuery, standingsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/members")({
-  validateSearch: (search: Record<string, unknown>): { q?: string; sort?: string } => {
+  validateSearch: (search: Record<string, unknown>): { q?: string; sort?: string; dir?: string } => {
     const q = search["q"];
     const sort = search["sort"];
-    return { ...(typeof q === "string" && q ? { q } : {}), ...(typeof sort === "string" && sort ? { sort } : {}) };
+    const dir = search["dir"];
+    return { ...(typeof q === "string" && q ? { q } : {}), ...(typeof sort === "string" && sort ? { sort } : {}), ...(dir === "asc" || dir === "desc" ? { dir } : {}) };
   },
   loader: ({ context: { queryClient } }) => Promise.all([queryClient.ensureQueryData(membersQuery), queryClient.ensureQueryData(standingsQuery)]),
   head: () => ({
@@ -43,20 +44,30 @@ function MembersPage() {
   const contacts = useQuery({ ...memberContactsQuery(userId ?? ""), enabled: Boolean(userId) });
   const [text, setText] = useState(search.q ?? "");
   const sort: MemberSort = MEMBER_SORTS.find((option) => option.value === search.sort)?.value ?? "name";
+  const descending = search.dir ? search.dir === "desc" : defaultDescending(sort);
 
   const rows = useMemo(() => {
     const byId = new Map((contacts.data ?? []).map((contact) => [contact.id, contact]));
     return members.map((member): MemberRow => ({ ...member, career: memberCareer(member.player_key, standings), contact: byId.get(member.id) }));
   }, [members, standings, contacts.data]);
-  const shown = sortMembers(rows.filter((member) => matchesMember({ ...member, ...member.contact }, text)), sort);
+  const shown = sortMembers(rows.filter((member) => matchesMember({ ...member, ...member.contact }, text)), sort, descending);
   const contactAccess = !auth.ready || (userId && contacts.isPending) ? "checking" : !userId ? "visitor" : (contacts.data?.length ?? 0) > 0 ? "member" : "not-on-roster";
 
-  function update(next: { q?: string; sort?: string }) {
-    void navigate({ to: ".", search: next, replace: true, resetScroll: false });
+  function update(value: string, nextSort: MemberSort, nextDescending: boolean) {
+    void navigate({
+      to: ".",
+      search: { ...(value.trim() ? { q: value } : {}), ...(nextSort === "name" ? {} : { sort: nextSort }), ...(nextDescending === defaultDescending(nextSort) ? {} : { dir: nextDescending ? "desc" : "asc" }) },
+      replace: true,
+      resetScroll: false,
+    });
   }
   function onText(value: string) {
     setText(value);
-    update({ ...(value.trim() ? { q: value } : {}), ...(search.sort ? { sort: search.sort } : {}) });
+    update(value, sort, descending);
+  }
+  /** Choosing the current column again reverses it; a new column starts in its usual direction. */
+  function onSort(next: MemberSort) {
+    update(text, next, next === sort ? !descending : defaultDescending(next));
   }
 
   return (
@@ -86,7 +97,10 @@ function MembersPage() {
             <span className="shrink-0">Sort by</span>
             <select
               value={sort}
-              onChange={(event) => update({ ...(text.trim() ? { q: text } : {}), ...(event.target.value === "name" ? {} : { sort: event.target.value }) })}
+              onChange={(event) => {
+                const next = MEMBER_SORTS.find((option) => option.value === event.target.value)?.value ?? "name";
+                update(text, next, defaultDescending(next));
+              }}
               className="h-11 min-w-0 flex-1 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground"
             >
               {MEMBER_SORTS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -97,7 +111,7 @@ function MembersPage() {
           {shown.length === members.length ? `${members.length} members` : `${shown.length} of ${members.length} members`}
         </p>
         {shown.length > 0 ? (
-          <MembersList members={shown} contactAccess={contactAccess} />
+          <MembersList members={shown} contactAccess={contactAccess} sort={sort} descending={descending} onSort={onSort} />
         ) : (
           <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-muted-foreground">
             {members.length === 0 ? "The member list will appear here soon." : `No member matches “${text}”. Try a shorter name.`}

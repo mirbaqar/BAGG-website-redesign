@@ -39,21 +39,31 @@ export function matchesMember(member: Searchable, query: string): boolean {
 }
 
 export const MEMBER_SORTS = [
-  { value: "name", label: "Name (A–Z)" },
-  { value: "index", label: "Lowest index" },
-  { value: "points", label: "Most points" },
-  { value: "wins", label: "Most wins" },
+  { value: "name", label: "Name (A–Z)", descending: false },
+  { value: "index", label: "Index", descending: false },
+  { value: "wins", label: "Wins", descending: true },
+  { value: "top10", label: "Top 10", descending: true },
 ] as const;
 export type MemberSort = (typeof MEMBER_SORTS)[number]["value"];
 
+/** The direction a column sorts in when first chosen: names A–Z, lowest index first, most wins and top tens first. */
+export function defaultDescending(sort: MemberSort): boolean {
+  return MEMBER_SORTS.find((option) => option.value === sort)?.descending ?? false;
+}
+
 type Sortable = { first_name: string; last_name: string; handicap_index: number | null; career: Career };
 
-export function sortMembers<T extends Sortable>(members: T[], sort: MemberSort): T[] {
-  const byName = (a: T, b: T) => a.last_name.localeCompare(b.last_name) || a.first_name.localeCompare(b.first_name);
+/** Names sort as displayed (first name, then last name); ties in other columns fall back to the name. Members without an index always come last. */
+export function sortMembers<T extends Sortable>(members: T[], sort: MemberSort, descending = defaultDescending(sort)): T[] {
+  const byName = (a: T, b: T) => a.first_name.localeCompare(b.first_name) || a.last_name.localeCompare(b.last_name);
+  const flip = descending ? -1 : 1;
   return [...members].sort((a, b) => {
-    if (sort === "index") return (a.handicap_index ?? Infinity) - (b.handicap_index ?? Infinity) || byName(a, b);
-    if (sort === "points") return b.career.points - a.career.points || byName(a, b);
-    if (sort === "wins") return b.career.wins - a.career.wins || b.career.topTens - a.career.topTens || byName(a, b);
-    return byName(a, b);
+    if (sort === "name") return flip * byName(a, b);
+    if (sort === "index") {
+      if (a.handicap_index === null || b.handicap_index === null) return (a.handicap_index === null ? 1 : 0) - (b.handicap_index === null ? 1 : 0) || byName(a, b);
+      return flip * (a.handicap_index - b.handicap_index) || byName(a, b);
+    }
+    const value = (member: T) => (sort === "wins" ? member.career.wins : member.career.topTens);
+    return flip * (value(a) - value(b)) || byName(a, b);
   });
 }

@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Lock, Mail, Phone } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Lock, Mail, Phone } from "lucide-react";
 
 import { ResultsTable } from "@/components/standings-list";
-import type { Career } from "@/lib/members";
+import type { Career, MemberSort } from "@/lib/members";
 import type { MemberContact, PublicMember } from "@/lib/queries";
 import { formatPoints } from "@/lib/standings";
 
 export type MemberRow = PublicMember & { career: Career; contact: MemberContact | undefined };
 
-const COLUMNS = "grid-cols-[2.5rem_minmax(0,1fr)_3.5rem] sm:grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem_3.5rem_4rem_6rem]";
+const COLUMNS = "grid-cols-[2.5rem_minmax(0,1fr)_4rem] sm:grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_4rem_4.5rem_6rem]";
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -19,15 +19,25 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-export function MembersList({ members, contactAccess }: { members: MemberRow[]; contactAccess: "visitor" | "checking" | "member" | "not-on-roster" }) {
+export function MembersList({ members, contactAccess, sort, descending, onSort }: { members: MemberRow[]; contactAccess: "visitor" | "checking" | "member" | "not-on-roster"; sort: MemberSort; descending: boolean; onSort: (sort: MemberSort) => void }) {
+  const heading = (column: MemberSort, label: string, className: string) => {
+    const active = sort === column;
+    const Icon = !active ? ChevronsUpDown : descending ? ArrowDown : ArrowUp;
+    return (
+      <button type="button" onClick={() => onSort(column)} aria-label={`Sort by ${label}${active ? (descending ? ", currently descending" : ", currently ascending") : ""}`} className={`items-center gap-1 rounded-sm uppercase tracking-wider hover:text-gold focus-visible:outline-2 focus-visible:outline-gold ${active ? "text-gold" : ""} ${className}`}>
+        {label}
+        <Icon className={`size-3 shrink-0 ${active ? "" : "opacity-60"}`} aria-hidden="true" />
+      </button>
+    );
+  };
   return (
     <section aria-label="Members" className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
       <div className={`grid ${COLUMNS} gap-2 bg-fairway px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fairway-foreground`}>
-        <span className="col-span-2">Member</span>
-        <span className="text-right sm:text-center">Index</span>
+        <span className="col-span-2">{heading("name", "Member", "inline-flex")}</span>
+        {heading("index", "Index", "flex justify-end sm:justify-center")}
         <span className="hidden text-center sm:block">Events</span>
-        <span className="hidden text-center sm:block">Wins</span>
-        <span className="hidden text-center sm:block">Top 10</span>
+        {heading("wins", "Wins", "hidden justify-center sm:flex")}
+        {heading("top10", "Top 10", "hidden justify-center sm:flex")}
         <span className="hidden text-right sm:block">Best rank</span>
       </div>
       <div className="divide-y divide-border">

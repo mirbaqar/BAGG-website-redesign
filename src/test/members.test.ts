@@ -49,14 +49,21 @@ describe("Member search", () => {
 
 describe("Member sorting", () => {
   const make = (first_name: string, last_name: string, handicap_index: number | null, key: string | null) => ({ first_name, last_name, handicap_index, career: memberCareer(key, standings) });
-  const list = [make("Zed", "Zaman", null, null), make("Mir", "Baqar", 15.3, "mir"), make("Al", "Other", 21.7, "other")];
-  it("sorts by last name by default", () => {
-    expect(sortMembers(list, "name").map((m) => m.last_name)).toEqual(["Baqar", "Other", "Zaman"]);
+  const list = [make("Zed", "Adams", null, null), make("Mir", "Baqar", 15.3, "mir"), make("Al", "Other", 21.7, "other")];
+  const names = (sorted: typeof list) => sorted.map((m) => m.first_name);
+  it("sorts by the displayed member name, A to Z, by default", () => {
+    expect(names(sortMembers(list, "name"))).toEqual(["Al", "Mir", "Zed"]);
+    expect(names(sortMembers(list, "name", true))).toEqual(["Zed", "Mir", "Al"]);
   });
-  it("puts the lowest index first and members without an index last", () => {
-    expect(sortMembers(list, "index").map((m) => m.last_name)).toEqual(["Baqar", "Other", "Zaman"]);
+  it("sorts by index either way, keeping members without an index last", () => {
+    expect(names(sortMembers(list, "index"))).toEqual(["Mir", "Al", "Zed"]);
+    expect(names(sortMembers(list, "index", true))).toEqual(["Al", "Mir", "Zed"]);
   });
-  it("sorts by total points across seasons", () => {
-    expect(sortMembers(list, "points").map((m) => m.last_name)).toEqual(["Other", "Baqar", "Zaman"]);
+  it("sorts by wins, most first, with ties in name order", () => {
+    expect(names(sortMembers(list, "wins"))).toEqual(["Al", "Mir", "Zed"]);
+    expect(names(sortMembers(list, "wins", false))).toEqual(["Zed", "Al", "Mir"]);
+  });
+  it("sorts by top-ten finishes, most first", () => {
+    expect(names(sortMembers(list, "top10"))).toEqual(["Mir", "Al", "Zed"]);
   });
 });
