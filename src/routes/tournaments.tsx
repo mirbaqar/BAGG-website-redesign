@@ -103,7 +103,7 @@ function TournamentsPage() {
             ))}
           </div>
           {seasonResults.length > 0 ? (
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-2.5">
               {seasonResults.map((t) => (
                 <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
               ))}

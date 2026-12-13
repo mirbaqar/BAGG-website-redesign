@@ -1,28 +1,38 @@
-import { Trophy } from "lucide-react";
+import { orderFlights, parseWinners, splitScore } from "@/lib/tournaments";
 
-import { parseWinners } from "@/lib/tournaments";
-
-/** Flight winners with their final scores, one row per flight. */
+/** Flight winners in club order, each with the score to par first and strokes second. */
 export function WinnersList({ winners }: { winners: string }) {
-  const rows = parseWinners(winners);
+  const rows = orderFlights(parseWinners(winners));
   if (rows.length === 0) return null;
   return (
-    <div className="mt-3 rounded-xl bg-accent px-3 py-2 text-accent-foreground">
-      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest">
-        <Trophy className="size-3.5 shrink-0" aria-hidden="true" />
-        {rows.length > 1 ? "Winners" : "Winner"}
-      </p>
-      <ul className="mt-1 divide-y divide-accent-foreground/10 text-sm">
-        {rows.map((row, i) => (
-          <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5">
+    <ul className="mt-3 grid gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-2">
+      {rows.map((row, i) => {
+        const score = splitScore(row.score);
+        return (
+          <li
+            key={i}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border-l-[3px] border-gold bg-secondary px-3 py-1.5"
+          >
             <span className="min-w-0">
-              {row.flight ? <span className="block text-xs opacity-75">{row.flight}</span> : null}
-              <span className="font-semibold">{row.winner}</span>
+              {row.flight ? (
+                <span className="block text-[0.6875rem] font-semibold uppercase leading-tight tracking-wider text-muted-foreground">
+                  {row.flight}
+                  {score.note ? <span className="font-normal normal-case tracking-normal"> · {score.note}</span> : null}
+                </span>
+              ) : null}
+              <span className="block truncate text-sm font-semibold text-foreground">{row.winner}</span>
             </span>
-            {row.score ? <span className="shrink-0 text-right font-medium tabular-nums">{row.score}</span> : null}
+            {score.main ? (
+              <span className="shrink-0 text-right leading-none">
+                <span className="font-display text-lg font-semibold tabular-nums text-primary">{score.main}</span>
+                {score.strokes ? (
+                  <span className="ml-1 text-xs tabular-nums text-muted-foreground">({score.strokes})</span>
+                ) : null}
+              </span>
+            ) : null}
           </li>
-        ))}
-      </ul>
-    </div>
+        );
+      })}
+    </ul>
   );
 }

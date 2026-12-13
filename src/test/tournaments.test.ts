@@ -45,9 +45,9 @@ describe("next tournament", () => {
 describe("flight winners", () => {
   it("reads one winner per flight with the final score", async () => {
     const { parseWinners } = await import("@/lib/tournaments");
-    expect(parseWinners("Tiger | Ayaz Khan | 65 (-6)\n\nNicklaus | Abid Akbar | 70 (-1)")).toEqual([
-      { flight: "Tiger", winner: "Ayaz Khan", score: "65 (-6)" },
-      { flight: "Nicklaus", winner: "Abid Akbar", score: "70 (-1)" },
+    expect(parseWinners("Tiger | Ayaz Khan | -6 (65)\n\nNicklaus | Abid Akbar | -1 (70)")).toEqual([
+      { flight: "Tiger", winner: "Ayaz Khan", score: "-6 (65)" },
+      { flight: "Nicklaus", winner: "Abid Akbar", score: "-1 (70)" },
     ]);
   });
 
@@ -55,5 +55,21 @@ describe("flight winners", () => {
     const { parseWinners } = await import("@/lib/tournaments");
     expect(parseWinners("South Bay")).toEqual([{ flight: "", winner: "South Bay", score: "" }]);
     expect(parseWinners("Tiger | Ayaz Khan")).toEqual([{ flight: "Tiger", winner: "Ayaz Khan", score: "" }]);
+  });
+});
+
+describe("results display", () => {
+  it("lists flights as Nicklaus, Tiger, Mickelson, then the rest as entered", async () => {
+    const { orderFlights, parseWinners } = await import("@/lib/tournaments");
+    const rows = orderFlights(parseWinners("Mickelson | A | E (72)\nYoung Turks | B | +3 (75)\nNicklaus | C | +2 (74)\nFaldo | E | +7 (79)\nTiger | D | -1 (71)"));
+    expect(rows.map((r) => r.flight)).toEqual(["Nicklaus", "Tiger", "Mickelson", "Young Turks", "Faldo"]);
+  });
+
+  it("shows the score to par first and strokes second", async () => {
+    const { splitScore } = await import("@/lib/tournaments");
+    expect(splitScore("-3 (69)")).toEqual({ main: "-3", strokes: "69", note: "" });
+    expect(splitScore("+10 (154)")).toEqual({ main: "+10", strokes: "154", note: "" });
+    expect(splitScore("E (72), tie-break")).toEqual({ main: "E", strokes: "72", note: "tie-break" });
+    expect(splitScore("13 pts")).toEqual({ main: "13 pts", strokes: "", note: "" });
   });
 });

@@ -66,3 +66,27 @@ export function parseWinners(text: string): FlightWinner[] {
       return { flight: parts[0] ?? "", winner: parts[1] ?? "", score: parts.slice(2).join(" | ") };
     });
 }
+
+const FLIGHT_ORDER = ["nicklaus", "tiger", "mickelson"];
+
+/** Club order for flights: Nicklaus, Tiger, Mickelson, then any others as entered. */
+export function orderFlights(rows: FlightWinner[]): FlightWinner[] {
+  const rank = (flight: string) => {
+    const i = FLIGHT_ORDER.findIndex((name) => flight.toLowerCase().includes(name));
+    return i === -1 ? FLIGHT_ORDER.length : i;
+  };
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => rank(a.row.flight) - rank(b.row.flight) || a.index - b.index)
+    .map(({ row }) => row);
+}
+
+/**
+ * Splits a score written as "-3 (69)" into the score to par (shown first),
+ * the total strokes and any note such as "tie-break". Other scores stay whole.
+ */
+export function splitScore(score: string): { main: string; strokes: string; note: string } {
+  const match = /^([+\-−]?\d+|E)\s*\((\d+)\)\s*,?\s*(.*)$/.exec(score.trim());
+  if (!match) return { main: score.trim(), strokes: "", note: "" };
+  return { main: match[1] ?? "", strokes: match[2] ?? "", note: match[3] ?? "" };
+}

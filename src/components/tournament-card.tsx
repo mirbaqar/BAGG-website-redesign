@@ -19,6 +19,40 @@ export function TournamentCard({
 }) {
   const status = tournamentStatus(t, today);
   const done = status === "completed";
+  if (done) {
+    const resultsUrl = t.results_url ?? t.bluegolf_url;
+    return (
+      <article className="rounded-xl border border-border bg-card px-4 py-3.5 shadow-card">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-primary">{formatDate(t.event_date, { month: "short", day: "numeric" })}</span>
+              {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
+            </p>
+            <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug">{t.name}</h3>
+            {t.format ? <p className="mt-0.5 text-xs text-muted-foreground">{t.format}</p> : null}
+          </div>
+          <div className="flex shrink-0 items-center gap-3 pt-0.5 text-sm font-medium">
+            {albumId ? (
+              <Link to="/gallery/$albumId" params={{ albumId }} className="inline-flex items-center gap-1 text-primary hover:underline">
+                <Images className="size-4" aria-hidden="true" />
+                Photos
+              </Link>
+            ) : null}
+            {resultsUrl ? (
+              <a href={resultsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                Results
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">for {t.name} on BlueGolf</span>
+              </a>
+            ) : null}
+          </div>
+        </div>
+        {t.winners ? <WinnersList winners={t.winners} /> : null}
+        {t.recap ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.recap}</p> : null}
+      </article>
+    );
+  }
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
       <div className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)]">
@@ -56,21 +90,11 @@ export function TournamentCard({
             </p>
           ) : null}
           {t.details ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.details}</p> : null}
-          {done && t.winners ? <WinnersList winners={t.winners} /> : null}
-          {done && t.recap ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.recap}</p> : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {!done && t.bluegolf_url ? (
               <Button asChild className={status === "registration_open" ? "bg-gold text-gold-foreground hover:bg-gold/90" : ""}>
                 <a href={t.bluegolf_url} target="_blank" rel="noreferrer">
                   {status === "registration_open" ? "Register on BlueGolf" : status === "today" ? "Live scoring on BlueGolf" : "View on BlueGolf"}
-                  <ExternalLink aria-hidden="true" />
-                </a>
-              </Button>
-            ) : null}
-            {done && (t.results_url ?? t.bluegolf_url) ? (
-              <Button asChild variant="outline">
-                <a href={t.results_url ?? t.bluegolf_url ?? ""} target="_blank" rel="noreferrer">
-                  Full results on BlueGolf
                   <ExternalLink aria-hidden="true" />
                 </a>
               </Button>
