@@ -65,20 +65,23 @@ function HomePage() {
         </div>
       ) : null}
 
-      <section className="relative isolate overflow-hidden bg-fairway text-fairway-foreground">
+      <section aria-label="BAGG club introduction" className="relative isolate h-[300px] overflow-hidden bg-fairway text-fairway-foreground sm:h-[320px]">
         <img
           src={hero.url}
           alt="BAGG members gathered on the course"
           fetchPriority="high"
-          className="absolute inset-0 -z-10 size-full object-cover object-[center_30%]"
+          width={2000}
+          height={646}
+          className="absolute inset-0 -z-10 size-full object-contain object-top sm:object-cover sm:object-[center_30%]"
         />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-fairway via-fairway/75 to-fairway/25" />
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-40 sm:pb-14 sm:pt-64">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">NCGA member club · San Francisco Bay Area</p>
-          <h1 className="mt-2 max-w-3xl text-4xl font-semibold sm:text-6xl">Bay Area Golf Group</h1>
-          <p className="mt-3 max-w-xl text-base text-fairway-foreground/85 sm:text-lg">
-            Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.
-          </p>
+        <div className="absolute inset-x-0 bottom-0 bg-fairway/90">
+          <div className="mx-auto max-w-6xl px-4 pb-9 pt-4 sm:pb-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-gold sm:text-xs">NCGA member club · San Francisco Bay Area</p>
+            <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Bay Area Golf Group</h1>
+            <p className="mt-2 max-w-4xl text-sm leading-relaxed text-fairway-foreground sm:text-base">
+              Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.
+            </p>
+          </div>
         </div>
       </section>
 
