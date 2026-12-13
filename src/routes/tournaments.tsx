@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
 import { RouteError, RouteNotFound } from "@/components/route-states";
@@ -12,6 +11,10 @@ import { albumsQuery, settingsQuery, tournamentsQuery } from "@/lib/queries";
 import { pastTournaments } from "@/lib/tournaments";
 
 export const Route = createFileRoute("/tournaments")({
+  validateSearch: (search: Record<string, unknown>): { season?: number } => {
+    const season = Number(search["season"]);
+    return Number.isInteger(season) && season > 2000 ? { season } : {};
+  },
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.ensureQueryData(settingsQuery),
@@ -37,6 +40,7 @@ function TournamentsPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const { data: tournaments } = useSuspenseQuery(tournamentsQuery);
   const { data: albums } = useSuspenseQuery(albumsQuery);
+  const { season: requested } = Route.useSearch();
   const today = todayPacific();
   const upcoming = tournaments.filter((t) => t.event_date >= today);
   const past = pastTournaments(tournaments, today);
@@ -45,11 +49,12 @@ function TournamentsPage() {
   const seasons = scheduleSeasons(currentYear);
   const seasonUrl = settings?.bluegolf_schedule_url || scheduleUrl(currentYear);
   // Results of the current year; early in a new year, the latest season that has results.
-  const resultsYear = past.some((t) => t.event_date.startsWith(`${currentYear}-`))
-    ? String(currentYear)
-    : (past[0]?.event_date.slice(0, 4) ?? String(currentYear));
+  const defaultSeason = past.some((t) => t.event_date.startsWith(`${currentYear}-`))
+    ? currentYear
+    : Number(past[0]?.event_date.slice(0, 4) ?? currentYear);
+  const season = seasons.find((year) => year === requested) ?? defaultSeason;
   const seasonResults = past
-    .filter((t) => t.event_date.startsWith(`${resultsYear}-`))
+    .filter((t) => t.event_date.startsWith(`${season}-`))
     .sort((a, b) => a.event_date.localeCompare(b.event_date));
   const lastUpdated = tournaments.map((t) => t.updated_at).sort().at(-1);
 
@@ -81,43 +86,46 @@ function TournamentsPage() {
 
         <section id="season-schedule" className="scroll-mt-24">
           <h2 className="text-2xl font-semibold">Season schedule & results</h2>
-          <div role="group" aria-label="Seasons" className="mt-4 flex flex-wrap gap-2">
-            {seasons.map((year) =>
-              year === currentYear ? (
-                <span
+          <nav aria-label="Tournament season" className="mt-4 flex flex-wrap gap-2">
+            {seasons.map((year) => {
+              const active = year === season;
+              return (
+                <Link
                   key={year}
-                  aria-current="true"
-                  className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                  to="/tournaments"
+                  search={year === defaultSeason ? {} : { season: year }}
+                  hash="season-schedule"
+                  replace
+                  resetScroll={false}
+                  activeOptions={{ exact: true }}
+                  aria-current={active ? "page" : undefined}
+                  className={
+                    active
+                      ? "rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                      : "rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                  }
                 >
                   {year}
-                </span>
-              ) : (
-                <a
-                  key={year}
-                  href={scheduleUrl(year)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                >
-                  {year}
-                  <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                  <span className="sr-only">schedule on BlueGolf, opens in a new tab</span>
-                </a>
-              ),
-            )}
-          </div>
+                </Link>
+              );
+            })}
+          </nav>
           {seasonResults.length > 0 ? (
             <div className="mt-4 space-y-2.5">
               {seasonResults.map((t) => (
                 <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
               ))}
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-4 rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
+              No {season} results have been copied here yet. The full season is on BlueGolf.
+            </p>
+          )}
           <div className="mt-4">
             <BlueGolfEmbed
-              url={seasonUrl}
-              title={`${currentYear} schedule`}
-              embed={settings?.embed_bluegolf ?? false}
+              url={season === currentYear ? seasonUrl : scheduleUrl(season)}
+              title={`${season} schedule`}
+              embed={season === currentYear && (settings?.embed_bluegolf ?? false)}
               highlight
               description="Registration, pairings, tee sheets and live scorecards."
             />

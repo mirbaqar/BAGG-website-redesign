@@ -63,6 +63,7 @@ function StandingsPage() {
                       search={year === standingsSeasons[0] ? {} : { season: year }}
                       replace
                       resetScroll={false}
+                      activeOptions={{ exact: true }}
                       aria-current={active ? "page" : undefined}
                       className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${active ? "bg-fairway text-fairway-foreground shadow-card" : "border border-border bg-card text-foreground hover:bg-secondary"}`}
                     >

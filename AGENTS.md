@@ -40,7 +40,7 @@ use the editor.
 - BlueGolf remains the official source; copy tournament summaries into `tournaments` and POY snapshots into `poy_standings` because direct embedding is blocked. Preserve official POY rank and points; do not derive overall tournament winners from POY contest places.
 - POY outcomes use `Date | Tournament | Place | Points | Score` lines; `src/lib/standings.ts` derives wins (1 and T1) and top tens (including wins and T10), with tests in `src/test/standings.test.ts`. Missing breakdowns display unavailable metrics, not zero.
 - Organizer screens are driven by field lists in `src/routes/admin.tsx` through `ResourceManager`; add a field there rather than writing a new form.
-- BlueGolf season schedule links are built per year in `src/lib/bluegolf.ts` (current and previous year only, missing years); the Tournaments page shows the current year on the page and links the previous year straight to BlueGolf in a new tab, so a new year needs no content change.
+- BlueGolf season schedule links are built per year in `src/lib/bluegolf.ts` (current and previous year only, missing years); the Tournaments page shows one tab per such year, picked by the optional `season` search param, listing that year's copied `tournaments` rows with a link to its BlueGolf schedule, so a new year needs no code change.
 
 - Organizer numeric fields accept an optional `step`; POY points use decimal precision so official fractional totals remain editable.
 - The Standings page picks a POY season from the optional `season` search param (latest stored season by default); ranking movement compares `player_key` ranks with the stored previous season (`rankMovement`/`seasonRanks`), shown as unavailable when that season is not stored.
