@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ insert: vi.fn(), notify: vi.fn() }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ insert: mocks.insert }) } }));
 vi.mock("@lovable.dev/email-js", () => ({ notifyOwner: mocks.notify }));
 import { saveMembershipRequest } from "@/lib/membership.server";
-const valid = { name: "New Golfer", email: "golfer@example.com", phone: "", city: "", golf_background: "", message: "", trap: "" };
+const valid = { name: "New Golfer", email: "golfer@example.com", phone: "5550100200", first_name: "New", last_name: "Golfer", introduction: "From San Jose, engineer, hiking", joining_reason: "Friendly golf", handicap_details: "No handicap, last score 90", play_frequency: "Weekly", playing_duration: "Five years", other_club: "No", sponsor: "Mir Baqar", city: "", golf_background: "", message: "", trap: "" };
 describe("membership request submission", () => {
   beforeEach(() => vi.clearAllMocks());
   it("saves before notifying and keeps a request when notification fails", async () => {

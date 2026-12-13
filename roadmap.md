@@ -26,3 +26,5 @@
 
 - [x] Add Join BAGG request form and private organizer request list; verified stored submission, owner email send, desktop/phone form and privacy tests. Organizer list UI could not be exercised because the available signed-in account is not an organizer.
 - [ ] Waiting on a verified sending domain: deliver membership requests specifically to mirbaqar@gmail.com rather than the project owner’s Lovable sign-in address.
+
+- [x] Match original BAGG membership questions and required fields; preserved earlier requests and verified full submission, private storage, owner notification, and desktop/phone form.

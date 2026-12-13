@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/dates";
 import { GUIDE_DOCUMENTS } from "@/lib/guidelines";
+import { membershipQuestions } from "@/lib/membership";
 
 const TABS = [
   { id: "tournaments", label: "Tournaments" },
@@ -234,6 +235,9 @@ function AdminPage() {
               { name: "name", label: "Full name", type: "text", required: true },
               { name: "email", label: "Email", type: "text", required: true },
               { name: "phone", label: "Phone", type: "text" },
+              { name: "first_name", label: "First name", type: "text" },
+              { name: "last_name", label: "Last name", type: "text" },
+              ...membershipQuestions.map((question) => ({ name: question.name, label: question.label, type: "textarea" as const })),
               { name: "city", label: "City", type: "text" },
               { name: "golf_background", label: "Golf background", type: "textarea" },
               { name: "message", label: "Message", type: "textarea" },

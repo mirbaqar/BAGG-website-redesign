@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Membership requests use the shared validation schema in `src/lib/membership.ts`, a public submit-only server function, and an organizer-only table; owner email notifications follow a successful save so delivery failure never loses a request.
+- Membership requests use shared question definitions and validation in `src/lib/membership.ts` (form, organizer fields and email stay aligned), a public submit-only server function, and an organizer-only table; owner email notifications follow a successful save so delivery failure never loses a request.
 
 - Public pages read content through `src/lib/queries.ts` (route loader + `useSuspenseQuery`), using public projections for settings and honors; organizer writes remain client-side with row-level security.
 - Organizer access = `admin` role in `user_roles`, granted by database triggers from the `organizer_emails` list (confirmed emails only). Never check organizer status from client storage.

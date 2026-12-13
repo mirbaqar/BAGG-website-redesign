@@ -217,32 +217,59 @@ export type Database = {
           city: string
           created_at: string
           email: string
+          first_name: string
           golf_background: string
+          handicap_details: string
           id: string
+          introduction: string
+          joining_reason: string
+          last_name: string
           message: string
           name: string
+          other_club: string
           phone: string
+          play_frequency: string
+          playing_duration: string
+          sponsor: string
         }
         ComputedFields: never
         Insert: {
           city?: string
           created_at?: string
           email: string
+          first_name?: string
           golf_background?: string
+          handicap_details?: string
           id?: string
+          introduction?: string
+          joining_reason?: string
+          last_name?: string
           message?: string
           name: string
+          other_club?: string
           phone?: string
+          play_frequency?: string
+          playing_duration?: string
+          sponsor?: string
         }
         Update: {
           city?: string
           created_at?: string
           email?: string
+          first_name?: string
           golf_background?: string
+          handicap_details?: string
           id?: string
+          introduction?: string
+          joining_reason?: string
+          last_name?: string
           message?: string
           name?: string
+          other_club?: string
           phone?: string
+          play_frequency?: string
+          playing_duration?: string
+          sponsor?: string
         }
         Relationships: []
       }
