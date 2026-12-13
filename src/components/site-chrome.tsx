@@ -104,8 +104,7 @@ export function SiteFooter() {
         <div className="min-w-0">
           <p className="font-display text-2xl font-semibold">Bay Area Golf Group</p>
           <p className="mt-2 max-w-md text-sm text-fairway-foreground/75">
-            An amateur golf club in the San Francisco Bay Area and a registered NCGA club, playing
-            tournaments together throughout the year.
+            Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.
           </p>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm sm:flex-col sm:gap-y-2">

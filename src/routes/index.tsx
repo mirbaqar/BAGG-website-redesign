@@ -26,12 +26,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "The member clubhouse for Bay Area Golf Group: next tournament, BlueGolf registration, Player of the Year standings, club guidelines and event photos.",
+          "Bay Area Golf Group: old and new friends playing golf together with a little competitive spirit and a lifetime of memories.",
       },
       { property: "og:title", content: "BAGG | Bay Area Golf Group clubhouse" },
       {
         property: "og:description",
-        content: "Next tournament, BlueGolf registration, standings, club guidelines and event photos for BAGG members.",
+        content: "Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -85,7 +85,7 @@ function HomePage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">NCGA member club · San Francisco Bay Area</p>
           <h1 className="mt-2 max-w-3xl text-4xl font-semibold sm:text-6xl">Bay Area Golf Group</h1>
           <p className="mt-3 max-w-xl text-base text-fairway-foreground/85 sm:text-lg">
-            Your clubhouse for tournaments, standings and memories from the course.
+            Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.
           </p>
         </div>
       </section>
@@ -266,8 +266,9 @@ function HomePage() {
             <div className="min-w-0">
               <h2 className="text-2xl font-semibold sm:text-3xl">About BAGG</h2>
               <p className="mt-2 max-w-2xl text-foreground/80">
-                Bay Area Golf Group is an amateur golf club based in the San Francisco Bay Area. We are a
-                registered NCGA club and organize tournaments among our members throughout the year.
+                We’re old and new friends brought together by a love of golf, a little competitive spirit,
+                and memories that last a lifetime. Based in the San Francisco Bay Area, BAGG is a registered
+                NCGA club with tournaments throughout the year.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

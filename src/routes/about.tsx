@@ -13,9 +13,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About BAGG | Bay Area Golf Group" },
-      { name: "description", content: "Bay Area Golf Group is an amateur golf club in the San Francisco Bay Area and a registered NCGA club." },
+      { name: "description", content: "Bay Area Golf Group: old and new friends playing golf together with a little competitive spirit and a lifetime of memories. A registered NCGA club." },
       { property: "og:title", content: "About BAGG | Bay Area Golf Group" },
-      { property: "og:description", content: "An amateur golf club in the San Francisco Bay Area and a registered NCGA club." },
+      { property: "og:description", content: "Old and new friends playing golf together with a little competitive spirit and a lifetime of memories." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -30,7 +30,7 @@ function AboutPage() {
   return (
     <div>
       <PageIntro eyebrow="The club" title="About BAGG">
-        Bay Area Golf Group, an amateur golf club in the San Francisco Bay Area.
+        Old and new friends playing golf together with a little competitive spirit and a lifetime of memories.
       </PageIntro>
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-2 md:items-center">
         <img
@@ -40,6 +40,11 @@ function AboutPage() {
         />
         <div>
           <h2 className="text-2xl font-semibold">Golf, played together</h2>
+          <p className="mt-3 text-foreground/85">
+            From familiar faces to new friendships, BAGG brings golfers together across the San Francisco
+            Bay Area. We enjoy the game, share a little friendly competition, and make memories that last
+            long after the final putt.
+          </p>
           <p className="mt-3 text-foreground/85">
             BAGG is a registered NCGA club. We organize tournaments among our members throughout the year,
             with registration, live scoring, results and Player of the Year points handled through BlueGolf.
