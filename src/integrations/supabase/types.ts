@@ -59,6 +59,46 @@ export type Database = {
           },
         ]
       }
+      guidelines: {
+        Row: {
+          body: string
+          created_at: string
+          document: string
+          id: string
+          keywords: string
+          quick_answer: string
+          reference: string
+          sort_order: number
+          title: string
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          document: string
+          id?: string
+          keywords?: string
+          quick_answer?: string
+          reference?: string
+          sort_order?: number
+          title: string
+          topic?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          document?: string
+          id?: string
+          keywords?: string
+          quick_answer?: string
+          reference?: string
+          sort_order?: number
+          title?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       honors: {
         Row: {
           award: string

@@ -50,6 +50,20 @@
       "when": 1797172797079,
       "tag": "0006_members_revoke_visitor_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797174008401,
+      "tag": "0007_add_guidelines",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797174182353,
+      "tag": "0008_load_guidelines",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@ import { resolveMedia } from "./media";
 
 export type Tournament = Tables<"tournaments">;
 export type Post = Tables<"posts">;
+export type Guideline = Tables<"guidelines">;
 export type Album = Tables<"albums">;
 export type MediaItem = Tables<"media_items">;
 export type Honor = Pick<Tables<"honors">, "id" | "season" | "award" | "winner_name" | "photo" | "sort_order">;
@@ -82,6 +83,17 @@ export const postsQuery = queryOptions({
       .order("pinned", { ascending: false })
       .order("published_on", { ascending: false })
       .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
+/** Handbook and bylaws sections, in document order. */
+export const guidelinesQuery = queryOptions({
+  queryKey: ["guidelines"],
+  staleTime,
+  queryFn: async (): Promise<Guideline[]> => {
+    const { data, error } = await supabase.from("guidelines").select("*").order("document", { ascending: false }).order("sort_order");
     if (error) throw new Error(error.message);
     return data;
   },

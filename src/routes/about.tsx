@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Mail, UserPlus } from "lucide-react";
 
 import groupPhoto from "@/assets/bagg-group-carts.jpg.asset.json";
@@ -53,14 +53,12 @@ function AboutPage() {
                 </a>
               </Button>
             ) : null}
-            {settings?.handbook_url ? (
-              <Button asChild variant="outline">
-                <a href={settings.handbook_url} target="_blank" rel="noreferrer">
-                  <BookOpen aria-hidden="true" />
-                  Club handbook
-                </a>
-              </Button>
-            ) : null}
+            <Button asChild variant="outline">
+              <Link to="/guidelines">
+                <BookOpen aria-hidden="true" />
+                Club guidelines
+              </Link>
+            </Button>
             {settings?.contact_email ? (
               <Button asChild variant="outline">
                 <a href={`mailto:${settings.contact_email}`}>

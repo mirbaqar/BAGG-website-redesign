@@ -13,3 +13,5 @@
 - [x] Verify scoring rules and the standings page on desktop and phone.
 
 - [x] Members page: searchable roster with index, tournament history and performance; contact details and Handicap ID for signed-in members only.
+
+- [x] Club Guidelines: replace Club News with a searchable handbook and bylaws page; announcements stay on the home page; guidelines readable by everyone.

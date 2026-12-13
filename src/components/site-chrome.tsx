@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Home, Images, Newspaper, Settings2, Trophy, Users } from "lucide-react";
+import { BookOpen, CalendarDays, Home, Images, Settings2, Trophy, Users } from "lucide-react";
 
 import logo from "@/assets/bagg-logo.jpg.asset.json";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ const NAV = [
   { to: "/standings", label: "Standings", short: "Standings", icon: Trophy },
   { to: "/members", label: "Members", short: "Members", icon: Users },
   { to: "/gallery", label: "Photos & Videos", short: "Photos", icon: Images },
-  { to: "/news", label: "Club News", short: "News", icon: Newspaper },
+  { to: "/guidelines", label: "Club Guidelines", short: "Guidelines", icon: BookOpen },
 ] as const;
 
 export function SiteHeader() {
@@ -113,6 +113,7 @@ export function SiteFooter() {
           <Link to="/standings" className="hover:text-gold">Standings</Link>
           <Link to="/members" className="hover:text-gold">Members</Link>
           <Link to="/gallery" className="hover:text-gold">Photos & Videos</Link>
+          <Link to="/guidelines" className="hover:text-gold">Club Guidelines</Link>
           <Link to="/about" className="hover:text-gold">About BAGG</Link>
           {auth.isSignedIn ? (
             <button type="button" className="text-left hover:text-gold" onClick={() => void auth.signOut()}>

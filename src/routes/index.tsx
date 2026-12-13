@@ -26,12 +26,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "The member clubhouse for Bay Area Golf Group: next tournament, BlueGolf registration, Player of the Year standings, club news and event photos.",
+          "The member clubhouse for Bay Area Golf Group: next tournament, BlueGolf registration, Player of the Year standings, club guidelines and event photos.",
       },
       { property: "og:title", content: "BAGG | Bay Area Golf Group clubhouse" },
       {
         property: "og:description",
-        content: "Next tournament, BlueGolf registration, standings, club news and event photos for BAGG members.",
+        content: "Next tournament, BlueGolf registration, standings, club guidelines and event photos for BAGG members.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -59,7 +59,7 @@ function HomePage() {
     { to: "/tournaments", label: "Full schedule", note: "Dates, courses, registration", icon: CalendarDays },
     { to: "/standings", label: "Standings", note: "Player of the Year points", icon: Trophy },
     { to: "/gallery", label: "Photos & videos", note: "Tournaments and club events", icon: Images },
-    { to: "/news", label: "Club news", note: "Announcements and updates", icon: Megaphone },
+    { to: "/guidelines", label: "Club guidelines", note: "Handbook, rules and bylaws", icon: BookOpen },
   ] as const;
 
   return (
@@ -218,10 +218,10 @@ function HomePage() {
 
         <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section>
-            <SectionHeading title="Club news" to="/news" linkLabel="All news" />
+            <h2 className="text-2xl font-semibold sm:text-3xl">Announcements</h2>
             {posts.length > 0 ? (
               <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
-                {posts.slice(0, 3).map((post) => (
+                {posts.slice(0, 5).map((post) => (
                   <li key={post.id} className="p-5">
                     <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                       {formatDate(post.published_on, { month: "long", day: "numeric", year: "numeric" })}
@@ -274,14 +274,12 @@ function HomePage() {
               <Button asChild>
                 <Link to="/about">About the club</Link>
               </Button>
-              {settings?.handbook_url ? (
-                <Button asChild variant="outline">
-                  <a href={settings.handbook_url} target="_blank" rel="noreferrer">
-                    <BookOpen aria-hidden="true" />
-                    Club handbook
-                  </a>
-                </Button>
-              ) : null}
+              <Button asChild variant="outline">
+                <Link to="/guidelines">
+                  <BookOpen aria-hidden="true" />
+                  Club guidelines
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
@@ -290,7 +288,7 @@ function HomePage() {
   );
 }
 
-function SectionHeading({ title, to, linkLabel }: { title: string; to: "/gallery" | "/tournaments" | "/news"; linkLabel: string }) {
+function SectionHeading({ title, to, linkLabel }: { title: string; to: "/gallery" | "/tournaments"; linkLabel: string }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
       <h2 className="truncate text-2xl font-semibold sm:text-3xl">{title}</h2>

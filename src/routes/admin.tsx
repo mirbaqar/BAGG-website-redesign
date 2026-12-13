@@ -14,10 +14,12 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/dates";
+import { GUIDE_DOCUMENTS } from "@/lib/guidelines";
 
 const TABS = [
   { id: "tournaments", label: "Tournaments" },
-  { id: "news", label: "Club news" },
+  { id: "news", label: "Announcements" },
+  { id: "guidelines", label: "Club guidelines" },
   { id: "photos", label: "Photos & videos" },
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
@@ -40,9 +42,9 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Manage site | BAGG" },
-      { name: "description", content: "Update BAGG tournaments, club news, photos and BlueGolf links." },
+      { name: "description", content: "Update BAGG tournaments, announcements, club guidelines, photos and BlueGolf links." },
       { property: "og:title", content: "Manage site | BAGG" },
-      { property: "og:description", content: "Update BAGG tournaments, club news, photos and BlueGolf links." },
+      { property: "og:description", content: "Update BAGG tournaments, announcements, club guidelines, photos and BlueGolf links." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -75,6 +77,17 @@ const POST_FIELDS: Field[] = [
   { name: "pinned", label: "Pin to the top", type: "checkbox" },
 ];
 
+const GUIDELINE_FIELDS: Field[] = [
+  { name: "document", label: "Document", type: "select", required: true, options: GUIDE_DOCUMENTS.map((doc) => ({ value: doc.id, label: doc.label })) },
+  { name: "reference", label: "Article / section", type: "text", placeholder: "Article IV · Section 8" },
+  { name: "topic", label: "Topic", type: "text", required: true, help: "Sections with the same topic are grouped together, for example Local rules or Membership & dues." },
+  { name: "title", label: "Section title", type: "text", required: true },
+  { name: "body", label: "Text", type: "textarea", help: "Leave an empty line between paragraphs. Start a line with “- ” for a bullet, “1. ” for a numbered point, “## ” for a small heading, and write table rows as Column | Column." },
+  { name: "keywords", label: "Extra search words", type: "text", help: "Everyday words members might type that are not in the text, for example: ob white stakes." },
+  { name: "quick_answer", label: "Quick answer", type: "text", help: "Optional one-line summary shown under Quick answers at the top of the page." },
+  { name: "sort_order", label: "Order within the document", type: "number" },
+];
+
 const HONOR_FIELDS: Field[] = [
   { name: "season", label: "Season (year)", type: "number", required: true },
   { name: "award", label: "Award", type: "text", required: true, placeholder: "Player of the Year" },
@@ -89,7 +102,6 @@ const SETTINGS_FIELDS: Field[] = [
   { name: "bluegolf_schedule_url", label: "BlueGolf schedule / club page link", type: "url", help: "Optional. Leave empty to use the club's BlueGolf schedule for the current year automatically." },
   { name: "embed_bluegolf", label: "Show BlueGolf inside our pages", type: "checkbox", help: "Turn off to show only the “Open in BlueGolf” buttons." },
   { name: "join_url", label: "Join BAGG link", type: "url" },
-  { name: "handbook_url", label: "Club handbook link", type: "url" },
   { name: "contact_email", label: "Private contact email", type: "text", help: "Only organizers can read this address. It is never shown on the public website." },
   { name: "public_contact_email", label: "Public contact email", type: "text", help: "Optional. This address is visible to everyone through the Contact us button." },
 ];
@@ -194,6 +206,19 @@ function AdminPage() {
             defaults={{ published_on: new Date().toLocaleDateString("en-CA") }}
             titleOf={(r) => str(r["title"])}
             subtitleOf={(r) => formatDate(str(r["published_on"])) + (r["pinned"] === true ? " · Pinned" : "")}
+          />
+        ) : null}
+        {active === "guidelines" ? (
+          <ResourceManager
+            table="guidelines"
+            singular="section"
+            intro="Sections of the Members Handbook and the Bylaws shown on the Club Guidelines page. Edit the text here when a document is amended."
+            fields={GUIDELINE_FIELDS}
+            orderBy="sort_order"
+            ascending
+            defaults={{ document: "handbook", sort_order: 0 }}
+            titleOf={(r) => str(r["title"])}
+            subtitleOf={(r) => [GUIDE_DOCUMENTS.find((doc) => doc.id === r["document"])?.short ?? "", str(r["reference"]), str(r["topic"])].filter(Boolean).join(" · ")}
           />
         ) : null}
         {active === "photos" ? <AlbumsManager /> : null}
