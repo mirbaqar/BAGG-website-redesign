@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy } from "lucide-react";
 
 import hero from "@/assets/bagg-group-wide.jpg.asset.json";
+import { AnnouncementCard } from "@/components/announcement-card";
 import { CourseLogo } from "@/components/course-logo";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
@@ -93,14 +94,7 @@ function HomePage() {
           {posts.length > 0 ? (
             <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
               {posts.slice(0, 5).map((post) => (
-                <li key={post.id} className="p-5">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    {formatDate(post.published_on, { month: "long", day: "numeric", year: "numeric" })}
-                    {post.pinned ? " · Pinned" : ""}
-                  </p>
-                  <h3 className="mt-1 text-lg font-semibold">{post.title}</h3>
-                  <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-foreground/80">{post.body}</p>
-                </li>
+                <AnnouncementCard key={post.id} post={post} />
               ))}
             </ul>
           ) : (

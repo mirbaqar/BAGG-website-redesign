@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add a verified, light-hearted 2026 season recap to Home Announcements, pinned with Read more / Show less; check desktop and phone.
+
 - [x] Verified and resolved the three remaining award and storage findings; preserved the interface and original content.
 - [x] Verified the two selected settings and media security findings; left unselected findings unchanged.
 - [x] Member-first pages: home, tournaments, standings, photos & videos, news, about

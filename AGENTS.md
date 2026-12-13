@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Home announcements stay in `posts` and use `AnnouncementCard` for independent accessible Read more / Show less controls; season recaps distinguish recorded POY finishes from tournament flight wins.
+
 - Membership requests use shared question definitions and validation in `src/lib/membership.ts` (form, organizer fields and email stay aligned), a public submit-only server function, and an organizer-only table; owner email notifications follow a successful save so delivery failure never loses a request.
 
 - Public pages read content through `src/lib/queries.ts` (route loader + `useSuspenseQuery`), using public projections for settings and honors; organizer writes remain client-side with row-level security.
