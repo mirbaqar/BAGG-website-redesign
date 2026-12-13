@@ -147,6 +147,6 @@ export const albumQuery = (albumId: string) =>
         .order("sort_order")
         .order("created_at");
       if (itemsError) throw new Error(itemsError.message);
-      return { album, items: await resolveMedia(items, ["src"]) };
+      return { album, items: await resolveMedia(items, ["src", "poster"]) };
     },
   });

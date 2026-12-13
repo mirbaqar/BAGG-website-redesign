@@ -137,6 +137,7 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          poster: string | null
           sort_order: number
           src: string
         }
@@ -147,6 +148,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          poster?: string | null
           sort_order?: number
           src: string
         }
@@ -156,6 +158,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          poster?: string | null
           sort_order?: number
           src?: string
         }

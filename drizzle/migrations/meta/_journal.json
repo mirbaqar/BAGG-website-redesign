@@ -71,6 +71,13 @@
       "when": 1797181741603,
       "tag": "0009_tournament_kind_and_tentative",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797186273317,
+      "tag": "0010_media_items_poster",
+      "breakpoints": true
     }
   ]
 }

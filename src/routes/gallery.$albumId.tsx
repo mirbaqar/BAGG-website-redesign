@@ -91,17 +91,31 @@ function AlbumPage() {
               <button
                 type="button"
                 onClick={() => setOpen(i)}
-                aria-label={item.caption || `Open ${item.kind} ${i + 1}`}
+                aria-label={item.kind === "photo" ? item.caption || `Open photo ${i + 1}` : `Play video${item.caption ? `: ${item.caption}` : ` ${i + 1}`}`}
                 className="group relative block aspect-square w-full overflow-hidden rounded-xl bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
               >
-                {item.kind === "photo" ? (
-                  <img src={item.src} alt={item.caption} loading={i < 4 ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                {item.kind === "photo" || item.poster ? (
+                  <img
+                    src={item.kind === "photo" ? item.src : (item.poster ?? "")}
+                    alt={item.kind === "photo" ? item.caption : ""}
+                    loading={i < 4 ? "eager" : "lazy"}
+                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 ) : (
-                  <span className="grid size-full place-items-center bg-fairway text-fairway-foreground">
-                    <Play className="size-10" aria-hidden="true" />
-                    {item.caption ? <span className="absolute inset-x-2 bottom-2 truncate text-xs">{item.caption}</span> : null}
+                  <span className="block size-full bg-fairway" />
+                )}
+                {item.kind === "photo" ? null : (
+                  <span className="absolute inset-0 grid place-items-center">
+                    <span className="grid size-14 place-items-center rounded-full bg-fairway/80 text-fairway-foreground shadow-card">
+                      <Play className="size-7 translate-x-0.5" aria-hidden="true" />
+                    </span>
                   </span>
                 )}
+                {item.caption ? (
+                  <span className="absolute inset-x-0 bottom-0 bg-fairway/80 px-2.5 py-1.5 text-left text-xs font-medium leading-snug text-fairway-foreground line-clamp-2">
+                    {item.caption}
+                  </span>
+                ) : null}
               </button>
             </li>
           ))}
@@ -166,5 +180,5 @@ function Viewer({ item }: { item: MediaItem }) {
       </Button>
     );
   }
-  return <video src={item.src} controls preload="metadata" className="max-h-[80vh] w-full" />;
+  return <video src={item.src} controls playsInline preload="metadata" {...(item.poster ? { poster: item.poster } : {})} className="max-h-[80vh] w-full" />;
 }
