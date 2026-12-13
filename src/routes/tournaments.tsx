@@ -103,7 +103,7 @@ function TournamentsPage() {
             <BlueGolfEmbed
               key={season}
               url={seasonUrl}
-              title={`${season} tournament schedule`}
+              title={`${season} schedule`}
               embed={settings?.embed_bluegolf ?? false}
               description={
                 season === currentYear
