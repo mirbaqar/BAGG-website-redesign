@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
-import { ChevronDown, FileDown, Link2, Search, X } from "lucide-react";
+import { ChevronDown, ExternalLink, FileDown, Link2, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import bylawsPdf from "@/assets/BAGG-Bylaws.pdf.asset.json";
 import handbookPdf from "@/assets/BAGG-Members-Handbook.pdf.asset.json";
+import pacePdf from "@/assets/BAGG-Pace-of-Play-Guidelines.pdf.asset.json";
 import { GuidelineBody, Highlighted } from "@/components/guideline-body";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { PageIntro } from "@/components/site-chrome";
@@ -13,7 +14,8 @@ import { excerpt, GUIDE_DOCUMENTS, highlightPattern, searchGuidelines, sectionAn
 import { guidelinesQuery } from "@/lib/queries";
 
 const PDFS: Record<GuideDocumentId, string> = { handbook: handbookPdf.url, bylaws: bylawsPdf.url };
-const SUGGESTIONS = ["Lost ball", "Tie breaker", "Max score per hole", "Scramble handicap", "Joining", "Dues", "Elections", "Grievance"];
+const SUGGESTIONS = ["Pace of play", "Lost ball", "Tie breaker", "Max score per hole", "Scramble handicap", "Joining", "Dues", "Elections", "Grievance"];
+const USGA_RULES = "https://rules.usga.org/the-rules-of-golf/";
 
 export const Route = createFileRoute("/guidelines")({
   validateSearch: (search: Record<string, unknown>): { q?: string; doc?: string; topic?: string } => {
@@ -26,9 +28,9 @@ export const Route = createFileRoute("/guidelines")({
   head: () => ({
     meta: [
       { title: "Guidelines | BAGG" },
-      { name: "description", content: "Search the Bay Area Golf Group Members Handbook and Bylaws: local rules, tie breakers, game formats, membership, dues, elections and conduct." },
+      { name: "description", content: "Search BAGG’s Members Handbook, Bylaws and pace-of-play tips, and find the official USGA Rules of Golf." },
       { property: "og:title", content: "Guidelines | BAGG" },
-      { property: "og:description", content: "The BAGG Members Handbook and Bylaws, searchable by topic." },
+      { property: "og:description", content: "BAGG’s searchable handbook, bylaws and pace-of-play tips, with the official USGA Rules of Golf." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -98,6 +100,24 @@ function GuidelinesPage() {
         How BAGG runs its tournaments and its club. Search for a topic, or browse the Members Handbook and the Bylaws below.
       </PageIntro>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:py-10">
+        <section aria-label="On-course references" className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="text-lg font-semibold">Pace of play</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Practical tips for the tee, fairway and green. Search below for the readable version.</p>
+            <a href={pacePdf.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <FileDown className="size-4 shrink-0" aria-hidden="true" />
+              Pace of Play Guidelines (PDF)
+            </a>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="text-lg font-semibold">Official Rules of Golf</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Read the current rules directly from the USGA. BAGG’s local exceptions remain listed below.</p>
+            <a href={USGA_RULES} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+              USGA Rules of Golf
+            </a>
+          </div>
+        </section>
         <section aria-label="Search" className="space-y-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -217,7 +237,7 @@ function GuidelinesPage() {
         )}
 
         <p className="border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-          The text is copied from the BAGG Members Handbook (2019) and the BAGG Bylaws (Rev 1.3, approved November 13, 2025). If anything here differs from the original documents, the originals apply:{" "}
+          Handbook and bylaws text is copied from the BAGG Members Handbook (2019) and the BAGG Bylaws (Rev 1.3, approved November 13, 2025). Pace of play tips are adapted from the supplied Pace of Play Guidelines (courtesy: ST Men’s Club) and supplement, rather than replace, club and course rules. If the copied handbook or bylaws text differs from the original documents, the originals apply:{" "}
           <a href={PDFS.handbook} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Members Handbook (PDF)</a>
           {" · "}
           <a href={PDFS.bylaws} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Bylaws (PDF)</a>.
