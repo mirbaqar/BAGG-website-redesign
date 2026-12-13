@@ -54,7 +54,7 @@ export function TournamentCard({
           <div className="min-w-0">
             <p className="text-base font-bold text-foreground">{formatDate(t.event_date, { weekday: "long" })}</p>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <span className="text-primary">{formatDate(t.event_date, { month: "short", day: "numeric" })}</span>
+              <span className="text-base font-bold normal-case tracking-normal text-primary">{formatDate(t.event_date, { month: "long", day: "numeric" })}</span>
               {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug">{t.name}</h3>
@@ -91,14 +91,11 @@ export function TournamentCard({
           <span className="w-full text-lg font-bold leading-tight text-foreground sm:mb-2 sm:text-base">
             {days.length ? `${formatDate(t.event_date, { weekday: "short" })} & ${formatDate(days[1]!.date, { weekday: "short" })}` : formatDate(t.event_date, { weekday: "long" })}
           </span>
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="text-xl font-bold uppercase tracking-wide text-primary sm:text-2xl">
             {formatDate(t.event_date, { month: "short" })}
           </span>
           <span className={`whitespace-nowrap font-display font-semibold text-primary ${days.length ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
             {days.length ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(days[1]!.date, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {formatDate(t.event_date, { year: "numeric" })}
           </span>
         </div>
         <div className="min-w-0 p-5">
@@ -139,7 +136,7 @@ export function TournamentCard({
                   <div>
                     <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
                     <p className="text-xl font-bold text-foreground">{formatDate(day.date, { weekday: "long" })}</p>
-                    <p className="text-sm font-semibold">{formatDate(day.date, { month: "long", day: "numeric", year: "numeric" })}</p>
+                    <p className="text-lg font-bold text-primary">{formatDate(day.date, { month: "long", day: "numeric" })}</p>
                   </div>
                   <div>
                     <p className="text-sm font-medium">{day.course}</p>
