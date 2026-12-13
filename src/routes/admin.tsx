@@ -334,6 +334,11 @@ function AlbumsManager() {
       titleOf={(r) => str(r["title"])}
       subtitleOf={(r) => [categoryLabel(str(r["category"])), formatDate(str(r["event_date"]))].filter(Boolean).join(" · ")}
       rowActions={(r: Row) => <AlbumMediaButton albumId={r.id} albumTitle={str(r["title"])} />}
+      linkedFiles={async (r: Row) => {
+        const { data, error } = await supabase.from("media_items").select("src, poster").eq("album_id", r.id);
+        if (error) throw new Error(error.message);
+        return data.flatMap((item) => [item.src, item.poster]);
+      }}
     />
   );
 }

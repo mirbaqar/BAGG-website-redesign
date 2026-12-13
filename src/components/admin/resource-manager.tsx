@@ -17,6 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { MEDIA_BUCKET } from "@/lib/media";
+import { uploadedFilePaths } from "@/lib/media-access";
 
 import { ResourceForm, toFormValues, toRowValues, type Field, type FormValues } from "./resource-form";
 
@@ -36,6 +38,7 @@ export function ResourceManager({
   subtitleOf,
   defaults,
   rowActions,
+  linkedFiles,
 }: {
   table: string;
   singular: string;
@@ -47,6 +50,8 @@ export function ResourceManager({
   subtitleOf: (row: Row) => string;
   defaults?: Record<string, unknown>;
   rowActions?: (row: Row) => ReactNode;
+  /** Stored files that belong to a row beyond its own photo fields, removed with it. */
+  linkedFiles?: (row: Row) => Promise<unknown[]>;
 }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<Row | "new" | null>(null);
@@ -81,8 +86,12 @@ export function ResourceManager({
 
   const remove = useMutation({
     mutationFn: async (row: Row) => {
+      const stored = [...fields.filter((f) => f.type === "image").map((f) => row[f.name]), ...((await linkedFiles?.(row)) ?? [])];
       const { error } = await db.from(table).delete().eq("id", row.id);
       if (error) throw new Error(error.message);
+      // Withdrawn content takes its uploaded files with it, so old links stop working at once.
+      const files = uploadedFilePaths(stored);
+      if (files.length > 0) await supabase.storage.from(MEDIA_BUCKET).remove(files);
     },
     onSuccess: async () => {
       toast.success("Removed.");

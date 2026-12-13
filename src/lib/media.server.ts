@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-import { allowedMediaPaths } from "./media-access";
+import { allowedMediaPaths, PUBLIC_LINK_SECONDS } from "./media-access";
 
 export async function signPublishedPaths(paths: string[]): Promise<{ path: string; signedUrl: string }[]> {
   if (paths.length === 0) return [];
@@ -24,7 +24,7 @@ export async function signPublishedPaths(paths: string[]): Promise<{ path: strin
   if (allowed.length === 0) return [];
   // Privileged signing is allowed only AFTER the public reference lookup.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const result = await supabaseAdmin.storage.from("club-media").createSignedUrls(allowed, 60 * 60 * 24);
+  const result = await supabaseAdmin.storage.from("club-media").createSignedUrls(allowed, PUBLIC_LINK_SECONDS);
   if (result.error) throw new Error("Club media is unavailable.");
   return result.data.flatMap((item) => item.path && item.signedUrl ? [{ path: item.path, signedUrl: item.signedUrl }] : []);
 }

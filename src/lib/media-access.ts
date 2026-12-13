@@ -12,3 +12,17 @@ export function allowedMediaPaths(requested: string[], published: { path: string
   const allowed = new Set(published.map((row) => row.path));
   return [...new Set(requested)].filter((path) => allowed.has(path));
 }
+
+/** Signed links are short-lived so a withdrawn photo or a removed organizer loses access quickly. */
+export const PUBLIC_LINK_SECONDS = 60 * 60;
+export const ORGANIZER_LINK_SECONDS = 10 * 60;
+
+/** A stored value is either a ready-to-use link or the path of an uploaded file. */
+export function isDirectUrl(value: string): boolean {
+  return value.startsWith("/") || /^https?:\/\//i.test(value);
+}
+
+/** The uploaded files among stored values, so deleting content also deletes its files. */
+export function uploadedFilePaths(values: unknown[]): string[] {
+  return [...new Set(values.filter((v): v is string => typeof v === "string" && v !== "" && !isDirectUrl(v)))];
+}

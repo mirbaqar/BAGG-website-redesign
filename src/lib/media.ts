@@ -1,13 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 
+import { isDirectUrl, ORGANIZER_LINK_SECONDS } from "./media-access";
 import { signPublishedMedia } from "./media.functions";
 
-export const MEDIA_BUCKET = "club-media";
+export { isDirectUrl };
 
-/** A stored value is either a ready-to-use link or the path of an uploaded file. */
-export function isDirectUrl(value: string): boolean {
-  return value.startsWith("/") || /^https?:\/\//i.test(value);
-}
+export const MEDIA_BUCKET = "club-media";
 
 export async function signPaths(paths: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
@@ -23,7 +21,7 @@ export async function signPaths(paths: string[]): Promise<Map<string, string>> {
   if (!session.session) return out;
   // Organizer previews keep using the authenticated Storage API; its policies
   // reject ordinary signed-in users and cannot be bypassed by client state.
-  const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(remaining, 60 * 60 * 24);
+  const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(remaining, ORGANIZER_LINK_SECONDS);
   if (error) {
     console.error("Could not load club media", error.message);
     return out;

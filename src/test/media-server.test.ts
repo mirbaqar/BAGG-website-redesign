@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn(), sign: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { storage: { from: () => ({ createSignedUrls: mocks.sign }) } } }));
 
+import { ORGANIZER_LINK_SECONDS, PUBLIC_LINK_SECONDS, uploadedFilePaths } from "@/lib/media-access";
 import { signPublishedPaths } from "@/lib/media.server";
 
 describe("Public media signer", () => {
@@ -18,7 +19,16 @@ describe("Public media signer", () => {
     mocks.rpc.mockResolvedValue({ data: [{ path: "albums/public.jpg" }, { path: "albums/other.jpg" }], error: null });
     mocks.sign.mockResolvedValue({ data: [{ path: "albums/public.jpg", signedUrl: "https://example.test/signed" }], error: null });
     await signPublishedPaths(["albums/public.jpg", "covers/private.jpg"]);
-    expect(mocks.sign).toHaveBeenCalledWith(["albums/public.jpg"], 86400);
+    expect(mocks.sign).toHaveBeenCalledWith(["albums/public.jpg"], 3600);
+  });
+
+  it("keeps photo links short-lived: one hour for visitors, ten minutes for organizer previews", () => {
+    expect(PUBLIC_LINK_SECONDS).toBe(3600);
+    expect(ORGANIZER_LINK_SECONDS).toBe(600);
+  });
+
+  it("deletes only uploaded files with removed content, never outside links", () => {
+    expect(uploadedFilePaths(["albums/a.jpg", "albums/a.jpg", "/__l5e/x.jpg", "https://youtu.be/abc", "", null])).toEqual(["albums/a.jpg"]);
   });
 
   it("never signs when publication cannot be verified", async () => {
