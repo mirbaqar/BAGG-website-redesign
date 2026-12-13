@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Public pages read content straight from the database with the browser client in `src/lib/queries.ts` (route loader + `useSuspenseQuery`); access is enforced by row-level security, so no server functions are needed for reads or organizer writes.
+- Organizer access = `admin` role in `user_roles`, granted by database triggers from the `organizer_emails` list (confirmed emails only). Never check organizer status from client storage.
+- The `club-media` bucket is private (workspace blocks public buckets). Store the file path in the row and turn it into a signed link with `resolveMedia` in `src/lib/media.ts`; values starting with `/` or `http` are used as-is.
+- Tournament status and "next tournament" rules live in `src/lib/tournaments.ts` with tests in `src/test/tournaments.test.ts`; dates are compared as YYYY-MM-DD in Pacific time (`src/lib/dates.ts`) so server and browser render the same.
+- BlueGolf is the single source for registration, scoring, results and standings: link or embed it via `BlueGolfEmbed`, never copy its data into our tables.
+- Organizer screens are driven by field lists in `src/routes/admin.tsx` through `ResourceManager`; add a field there rather than writing a new form.

@@ -1,7 +1,7 @@
 # Roadmap
 
-- [x] Storage for tournaments, news, albums, honors, settings, organizer list
-- [x] Add bagg.finance@gmail.com to the organizer list
-- [ ] Public pages: home, tournaments, standings, photos & videos, news, about
-- [ ] Organizer sign-in and "Manage site" screens
-- [ ] Check pages on desktop and phone sizes
+- [x] Member-first pages: home, tournaments, standings, photos & videos, news, about
+- [x] Organizer sign-in and "Manage site" screens (bagg.finance@gmail.com is on the organizer list)
+- [x] Checked on desktop and phone sizes
+- [ ] Waiting on the club: 2027 tournament dates and BlueGolf links, entered under Manage site
+- [ ] Waiting on the club: confirm BlueGolf pages display inside the site for members (showed "403 Forbidden" from the test environment)
