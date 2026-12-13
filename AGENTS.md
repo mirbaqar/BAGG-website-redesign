@@ -39,3 +39,4 @@ use the editor.
 - Tournament status and "next tournament" rules live in `src/lib/tournaments.ts` with tests in `src/test/tournaments.test.ts`; dates are compared as YYYY-MM-DD in Pacific time (`src/lib/dates.ts`) so server and browser render the same.
 - BlueGolf is the single source for registration, scoring, results and standings: link or embed it via `BlueGolfEmbed`, never copy its data into our tables.
 - Organizer screens are driven by field lists in `src/routes/admin.tsx` through `ResourceManager`; add a field there rather than writing a new form.
+- BlueGolf season schedule links are built per year in `src/lib/bluegolf.ts` (seasons list, missing years); the Tournaments page picks the season from the `season` search param, so a new year needs no content change.

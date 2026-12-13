@@ -84,7 +84,7 @@ const HONOR_FIELDS: Field[] = [
 const SETTINGS_FIELDS: Field[] = [
   { name: "announcement", label: "Banner announcement", type: "text", help: "Shown at the very top of the home page. Leave empty for no banner." },
   { name: "bluegolf_standings_url", label: "BlueGolf Player of the Year link", type: "url" },
-  { name: "bluegolf_schedule_url", label: "BlueGolf schedule / club page link", type: "url", help: "Shown on the Tournaments page." },
+  { name: "bluegolf_schedule_url", label: "BlueGolf schedule / club page link", type: "url", help: "Optional. Leave empty to use the club's BlueGolf schedule for the current year automatically." },
   { name: "embed_bluegolf", label: "Show BlueGolf inside our pages", type: "checkbox", help: "Turn off to show only the “Open in BlueGolf” buttons." },
   { name: "join_url", label: "Join BAGG link", type: "url" },
   { name: "handbook_url", label: "Club handbook link", type: "url" },
