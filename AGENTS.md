@@ -31,11 +31,11 @@ use the editor.
 
 ## Project rules
 
-- Public pages read content straight from the database with the browser client in `src/lib/queries.ts` (route loader + `useSuspenseQuery`); access is enforced by row-level security, so no server functions are needed for reads or organizer writes.
+- Public pages read content through `src/lib/queries.ts` (route loader + `useSuspenseQuery`), using public projections for settings and honors; organizer writes remain client-side with row-level security.
 - Organizer access = `admin` role in `user_roles`, granted by database triggers from the `organizer_emails` list (confirmed emails only). Never check organizer status from client storage.
 - The `club-media` bucket is private (workspace blocks public buckets). Store the file path in the row and turn it into a signed link with `resolveMedia` in `src/lib/media.ts`; values starting with `/` or `http` are used as-is.
 - Public settings queries use the explicit `public_site_settings` projection; only organizers read the base settings table, so private contact details never reach public pages.
-- Visitor storage reads require a file reference in club content; organizers may preview unpublished uploads, so unused files are not publicly downloadable.
+- Visitors obtain media links through `media.functions.ts`, which checks requested paths against public content before privileged signing; direct storage reads are organizer-only to prevent bucket enumeration and unpublished downloads.
 - Tournament status and "next tournament" rules live in `src/lib/tournaments.ts` with tests in `src/test/tournaments.test.ts`; dates are compared as YYYY-MM-DD in Pacific time (`src/lib/dates.ts`) so server and browser render the same.
 - BlueGolf is the single source for registration, scoring, results and standings: link or embed it via `BlueGolfEmbed`, never copy its data into our tables.
 - Organizer screens are driven by field lists in `src/routes/admin.tsx` through `ResourceManager`; add a field there rather than writing a new form.

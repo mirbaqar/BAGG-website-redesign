@@ -15,6 +15,20 @@
       "when": 1797134587152,
       "tag": "0001_protect_settings_and_unpublished_media",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797134794208,
+      "tag": "0002_restrict_honors_and_direct_storage_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797134818999,
+      "tag": "0003_published_media_path_lookup",
+      "breakpoints": true
     }
   ]
 }

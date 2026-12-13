@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Verified and resolved the three remaining award and storage findings; preserved the interface and original content.
 - [x] Verified the two selected settings and media security findings; left unselected findings unchanged.
 - [x] Member-first pages: home, tournaments, standings, photos & videos, news, about
 - [x] Organizer sign-in and "Manage site" screens (bagg.finance@gmail.com is on the organizer list)

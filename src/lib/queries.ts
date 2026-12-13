@@ -9,7 +9,7 @@ export type Tournament = Tables<"tournaments">;
 export type Post = Tables<"posts">;
 export type Album = Tables<"albums">;
 export type MediaItem = Tables<"media_items">;
-export type Honor = Tables<"honors">;
+export type Honor = Pick<Tables<"honors">, "id" | "season" | "award" | "winner_name" | "photo" | "sort_order">;
 export type SiteSettings = Pick<Tables<"site_settings">, "id" | "bluegolf_standings_url" | "bluegolf_schedule_url" | "embed_bluegolf" | "join_url" | "handbook_url" | "contact_email" | "announcement" | "updated_at">;
 export type AlbumWithCount = Album & { item_count: number };
 
@@ -55,12 +55,13 @@ export const honorsQuery = queryOptions({
   staleTime,
   queryFn: async (): Promise<Honor[]> => {
     const { data, error } = await supabase
-      .from("honors")
+      .from("public_honors")
       .select("*")
       .order("season", { ascending: false })
       .order("sort_order");
     if (error) throw new Error(error.message);
-    return resolveMedia(data, ["photo"]);
+    const rows: Honor[] = data.flatMap((row) => row.id && row.season !== null && row.award !== null && row.winner_name !== null ? [{ ...row, id: row.id, season: row.season, award: row.award, winner_name: row.winner_name, sort_order: row.sort_order ?? 0 }] : []);
+    return resolveMedia(rows, ["photo"]);
   },
 });
 

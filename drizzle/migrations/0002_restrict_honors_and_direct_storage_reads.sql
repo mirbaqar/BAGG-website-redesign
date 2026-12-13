@@ -1,0 +1,10 @@
+DROP POLICY "Visitors can view" ON public.honors;
+DROP POLICY "Signed-in users can view" ON public.honors;
+CREATE POLICY "Organizers read honors" ON public.honors FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin')));
+REVOKE SELECT ON public.honors FROM anon;
+CREATE VIEW public.public_honors WITH (security_barrier=true) AS SELECT id, season, award, winner_name, photo, sort_order FROM public.honors;
+GRANT SELECT ON public.public_honors TO anon, authenticated;
+COMMENT ON VIEW public.public_honors IS 'Explicit public award listing; full records are organizer-only. Public fields intentionally expose club season awards.';
+DROP POLICY "Visitors read published club media" ON storage.objects;
+DROP POLICY "Members read published media and organizers read uploads" ON storage.objects;
+CREATE POLICY "Organizers read club uploads" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='club-media' AND (select public.has_role((select auth.uid()), 'admin')));

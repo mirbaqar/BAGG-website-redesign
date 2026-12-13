@@ -289,6 +289,34 @@ export type Database = {
       }
     }
     Views: {
+      public_honors: {
+        Row: {
+          award: string | null
+          id: string | null
+          photo: string | null
+          season: number | null
+          sort_order: number | null
+          winner_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          award?: string | null
+          id?: string | null
+          photo?: string | null
+          season?: number | null
+          sort_order?: number | null
+          winner_name?: string | null
+        }
+        Update: {
+          award?: string | null
+          id?: string | null
+          photo?: string | null
+          season?: number | null
+          sort_order?: number | null
+          winner_name?: string | null
+        }
+        Relationships: []
+      }
       public_site_settings: {
         Row: {
           announcement: string | null
@@ -334,6 +362,12 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      published_media_paths: {
+        Args: { requested_paths: string[] }
+        Returns: {
+          path: string
+        }[]
       }
     }
     Enums: {

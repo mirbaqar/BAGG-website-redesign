@@ -5,6 +5,29 @@ const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 const headers = { apikey: key };
 
 describe("Public access boundaries", () => {
+  it("denies visitors access to full award records", async () => {
+    const response = await fetch(`${base}/rest/v1/honors?select=*`, { headers });
+    expect(response.status).toBe(401);
+  });
+
+  it("keeps public season awards readable without internal metadata", async () => {
+    const response = await fetch(`${base}/rest/v1/public_honors?select=*`, { headers });
+    expect(response.status).toBe(200);
+    const rows = await response.json() as Record<string, unknown>[];
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows[0]).toHaveProperty("winner_name");
+    expect(rows[0]).not.toHaveProperty("created_at");
+  });
+
+  it("never authorizes an unreferenced file path", async () => {
+    const response = await fetch(`${base}/rest/v1/rpc/published_media_paths`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ requested_paths: ["security-test/not-published.jpg"] }),
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([]);
+  });
+
   it("denies visitors access to private settings", async () => {
     const response = await fetch(`${base}/rest/v1/site_settings?select=contact_email`, { headers });
     expect(response.status).toBe(401);
