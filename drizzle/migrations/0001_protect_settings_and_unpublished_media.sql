@@ -1,0 +1,11 @@
+ALTER TABLE public.site_settings ADD COLUMN public_contact_email text;
+DROP POLICY "Visitors can view" ON public.site_settings;
+DROP POLICY "Signed-in users can view" ON public.site_settings;
+CREATE POLICY "Organizers read settings" ON public.site_settings FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin')));
+REVOKE SELECT ON public.site_settings FROM anon;
+CREATE VIEW public.public_site_settings WITH (security_barrier=true) AS SELECT id, bluegolf_standings_url, bluegolf_schedule_url, embed_bluegolf, join_url, handbook_url, public_contact_email AS contact_email, announcement, updated_at FROM public.site_settings WHERE id = true;
+GRANT SELECT ON public.public_site_settings TO anon, authenticated;
+COMMENT ON VIEW public.public_site_settings IS 'Explicit public projection; excludes the private contact_email. View owner reads protected settings so public pages do not need access to the base table.';
+DROP POLICY "Anyone can view club media" ON storage.objects;
+CREATE POLICY "Visitors read published club media" ON storage.objects FOR SELECT TO anon USING (bucket_id='club-media' AND (EXISTS (SELECT 1 FROM public.media_items m WHERE m.src=storage.objects.name) OR EXISTS (SELECT 1 FROM public.albums a WHERE a.cover_image=storage.objects.name) OR EXISTS (SELECT 1 FROM public.tournaments t WHERE t.cover_image=storage.objects.name) OR EXISTS (SELECT 1 FROM public.honors h WHERE h.photo=storage.objects.name)));
+CREATE POLICY "Members read published media and organizers read uploads" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='club-media' AND ((select public.has_role((select auth.uid()), 'admin')) OR EXISTS (SELECT 1 FROM public.media_items m WHERE m.src=storage.objects.name) OR EXISTS (SELECT 1 FROM public.albums a WHERE a.cover_image=storage.objects.name) OR EXISTS (SELECT 1 FROM public.tournaments t WHERE t.cover_image=storage.objects.name) OR EXISTS (SELECT 1 FROM public.honors h WHERE h.photo=storage.objects.name)));

@@ -88,7 +88,8 @@ const SETTINGS_FIELDS: Field[] = [
   { name: "embed_bluegolf", label: "Show BlueGolf inside our pages", type: "checkbox", help: "Turn off to show only the “Open in BlueGolf” buttons." },
   { name: "join_url", label: "Join BAGG link", type: "url" },
   { name: "handbook_url", label: "Club handbook link", type: "url" },
-  { name: "contact_email", label: "Contact email", type: "text" },
+  { name: "contact_email", label: "Private contact email", type: "text", help: "Only organizers can read this address. It is never shown on the public website." },
+  { name: "public_contact_email", label: "Public contact email", type: "text", help: "Optional. This address is visible to everyone through the Contact us button." },
 ];
 
 function AdminPage() {

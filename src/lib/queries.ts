@@ -10,7 +10,7 @@ export type Post = Tables<"posts">;
 export type Album = Tables<"albums">;
 export type MediaItem = Tables<"media_items">;
 export type Honor = Tables<"honors">;
-export type SiteSettings = Tables<"site_settings">;
+export type SiteSettings = Pick<Tables<"site_settings">, "id" | "bluegolf_standings_url" | "bluegolf_schedule_url" | "embed_bluegolf" | "join_url" | "handbook_url" | "contact_email" | "announcement" | "updated_at">;
 export type AlbumWithCount = Album & { item_count: number };
 
 const staleTime = 5 * 60_000;
@@ -19,9 +19,9 @@ export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   staleTime,
   queryFn: async (): Promise<SiteSettings | null> => {
-    const { data, error } = await supabase.from("site_settings").select("*").maybeSingle();
+    const { data, error } = await supabase.from("public_site_settings").select("*").maybeSingle();
     if (error) throw new Error(error.message);
-    return data;
+    return data ? { ...data, id: data.id === true, embed_bluegolf: data.embed_bluegolf === true, announcement: data.announcement ?? "", updated_at: data.updated_at ?? "" } : null;
   },
 });
 

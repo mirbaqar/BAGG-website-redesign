@@ -8,6 +8,13 @@
       "when": 1797131986440,
       "tag": "0000_bagg_club_content",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797134587152,
+      "tag": "0001_protect_settings_and_unpublished_media",
+      "breakpoints": true
     }
   ]
 }

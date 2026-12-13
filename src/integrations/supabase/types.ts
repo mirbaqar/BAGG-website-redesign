@@ -183,6 +183,7 @@ export type Database = {
           handbook_url: string | null
           id: boolean
           join_url: string | null
+          public_contact_email: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -195,6 +196,7 @@ export type Database = {
           handbook_url?: string | null
           id?: boolean
           join_url?: string | null
+          public_contact_email?: string | null
           updated_at?: string
         }
         Update: {
@@ -206,6 +208,7 @@ export type Database = {
           handbook_url?: string | null
           id?: boolean
           join_url?: string | null
+          public_contact_email?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -286,7 +289,43 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_site_settings: {
+        Row: {
+          announcement: string | null
+          bluegolf_schedule_url: string | null
+          bluegolf_standings_url: string | null
+          contact_email: string | null
+          embed_bluegolf: boolean | null
+          handbook_url: string | null
+          id: boolean | null
+          join_url: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          announcement?: string | null
+          bluegolf_schedule_url?: string | null
+          bluegolf_standings_url?: string | null
+          contact_email?: string | null
+          embed_bluegolf?: boolean | null
+          handbook_url?: string | null
+          id?: boolean | null
+          join_url?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          announcement?: string | null
+          bluegolf_schedule_url?: string | null
+          bluegolf_standings_url?: string | null
+          contact_email?: string | null
+          embed_bluegolf?: boolean | null
+          handbook_url?: string | null
+          id?: boolean | null
+          join_url?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
