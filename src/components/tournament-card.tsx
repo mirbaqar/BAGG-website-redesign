@@ -52,6 +52,7 @@ export function TournamentCard({
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
           {t.course ? <CourseLogo course={t.course} className="h-11 w-16 p-1" /> : <span />}
           <div className="min-w-0">
+            <p className="text-base font-bold text-foreground">{formatDate(t.event_date, { weekday: "long" })}</p>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <span className="text-primary">{formatDate(t.event_date, { month: "short", day: "numeric" })}</span>
               {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
@@ -86,7 +87,10 @@ export function TournamentCard({
   return (
     <article className={`overflow-hidden rounded-2xl border shadow-card ${cardTone}`}>
       <div className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)]">
-        <div className={`flex items-center gap-3 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
+        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
+          <span className="w-full text-lg font-bold leading-tight text-foreground sm:mb-2 sm:text-base">
+            {days.length ? `${formatDate(t.event_date, { weekday: "short" })} & ${formatDate(days[1]!.date, { weekday: "short" })}` : formatDate(t.event_date, { weekday: "long" })}
+          </span>
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {formatDate(t.event_date, { month: "short" })}
           </span>
@@ -94,7 +98,7 @@ export function TournamentCard({
             {days.length ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(days[1]!.date, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
           </span>
           <span className="text-xs text-muted-foreground">
-            {days.length ? formatDate(t.event_date, { year: "numeric" }) : formatDate(t.event_date, { weekday: "short", year: "numeric" })}
+            {formatDate(t.event_date, { year: "numeric" })}
           </span>
         </div>
         <div className="min-w-0 p-5">
@@ -133,8 +137,9 @@ export function TournamentCard({
               {days.map((day) => (
                 <div key={day.date} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
-                    <p className="font-semibold">{formatDate(day.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+                    <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
+                    <p className="text-xl font-bold text-foreground">{formatDate(day.date, { weekday: "long" })}</p>
+                    <p className="text-sm font-semibold">{formatDate(day.date, { month: "long", day: "numeric", year: "numeric" })}</p>
                   </div>
                   <div>
                     <p className="text-sm font-medium">{day.course}</p>
