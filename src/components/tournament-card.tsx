@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ExternalLink, Globe2, Images, MapPin, Trophy } from "lucide-react";
+import { CalendarDays, ExternalLink, Globe2, Images, MapPin, PartyPopper, Trophy } from "lucide-react";
 
 import { CourseLogo } from "@/components/course-logo";
 import { Badge } from "@/components/ui/badge";
@@ -23,12 +23,15 @@ export function TournamentCard({
   const days = tournamentDays(t);
   const kindLabel = KIND_LABEL[t.kind];
   const outside = t.kind === "outside_event";
+  const clubEvent = t.kind === "club_event";
   const major = !outside && /\bmajor\b/i.test(`${t.name} ${t.format ?? ""}`);
   const cardTone = outside
     ? "border-dashed border-outside-event/50 bg-outside-event/5"
     : major
       ? "border-gold bg-gold/10 border-l-4"
-      : "border-border bg-card";
+      : clubEvent
+        ? "border-club-event/50 border-l-4 bg-club-event/10"
+        : "border-border bg-card";
   const eventBadge = major ? (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-gold-foreground">
       <Trophy className="size-3.5" aria-hidden="true" /> Major
@@ -36,8 +39,10 @@ export function TournamentCard({
   ) : kindLabel ? (
     <span className={outside
       ? "inline-flex items-center gap-1.5 rounded-full bg-outside-event/15 px-2.5 py-0.5 text-xs font-semibold text-outside-event"
-      : "rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground"}>
-      {outside ? <Globe2 className="size-3.5" aria-hidden="true" /> : null}{kindLabel}
+      : clubEvent
+        ? "inline-flex items-center gap-1.5 rounded-full bg-club-event/15 px-2.5 py-0.5 text-xs font-semibold text-club-event"
+        : "rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground"}>
+      {outside ? <Globe2 className="size-3.5" aria-hidden="true" /> : clubEvent ? <PartyPopper className="size-3.5" aria-hidden="true" /> : null}{kindLabel}
     </span>
   ) : null;
   if (done) {
@@ -81,7 +86,7 @@ export function TournamentCard({
   return (
     <article className={`overflow-hidden rounded-2xl border shadow-card ${cardTone}`}>
       <div className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)]">
-        <div className={`flex items-center gap-3 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : "bg-secondary"}`}>
+        <div className={`flex items-center gap-3 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {formatDate(t.event_date, { month: "short" })}
           </span>
