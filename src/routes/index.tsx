@@ -65,16 +65,18 @@ function HomePage() {
         </div>
       ) : null}
 
-      <section aria-label="BAGG club introduction" className="relative isolate h-[300px] overflow-hidden bg-fairway text-fairway-foreground sm:h-[320px]">
+      <section aria-label="BAGG club introduction" className="bg-fairway text-fairway-foreground">
+        <div className="mx-auto max-w-5xl">
         <img
           src={hero.url}
           alt="BAGG members gathered on the course"
           fetchPriority="high"
           width={2000}
           height={646}
-          className="absolute inset-0 -z-10 size-full object-contain object-top sm:object-cover sm:object-[center_30%]"
+          className="block h-auto w-full"
         />
-        <div className="absolute inset-x-0 bottom-0 bg-fairway/90">
+        </div>
+        <div className="bg-fairway">
           <div className="mx-auto max-w-6xl px-4 pb-9 pt-4 sm:pb-10">
             <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-gold sm:text-xs">NCGA member club · San Francisco Bay Area</p>
             <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Bay Area Golf Group</h1>
