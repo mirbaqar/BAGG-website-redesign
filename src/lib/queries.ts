@@ -25,6 +25,33 @@ export const standingsQuery = queryOptions({
   },
 });
 
+export type PublicMember = { id: string; first_name: string; last_name: string; handicap_index: number | null; index_updated: string; player_key: string | null };
+
+/** Names and index only; contact details stay in the members table, readable by signed-in members. */
+export const membersQuery = queryOptions({
+  queryKey: ["members"],
+  staleTime,
+  queryFn: async (): Promise<PublicMember[]> => {
+    const { data, error } = await supabase.from("public_members").select("*").order("last_name").order("first_name");
+    if (error) throw new Error(error.message);
+    return data.flatMap((row) => row.id && row.first_name !== null && row.last_name !== null ? [{ id: row.id, first_name: row.first_name, last_name: row.last_name, handicap_index: row.handicap_index, index_updated: row.index_updated ?? "", player_key: row.player_key }] : []);
+  },
+});
+
+export type MemberContact = Pick<Tables<"members">, "id" | "email" | "mobile" | "handicap_id">;
+
+/** Empty unless the signed-in person's confirmed email is on the roster (or they are an organizer). */
+export const memberContactsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["member-contacts", userId],
+    staleTime,
+    queryFn: async (): Promise<MemberContact[]> => {
+      const { data, error } = await supabase.from("members").select("id, email, mobile, handicap_id");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
   staleTime,

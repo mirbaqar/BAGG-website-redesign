@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Home, Images, Newspaper, Settings2, Trophy } from "lucide-react";
+import { CalendarDays, Home, Images, Newspaper, Settings2, Trophy, Users } from "lucide-react";
 
 import logo from "@/assets/bagg-logo.jpg.asset.json";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ const NAV = [
   { to: "/", label: "Home", short: "Home", icon: Home },
   { to: "/tournaments", label: "Tournaments", short: "Events", icon: CalendarDays },
   { to: "/standings", label: "Standings", short: "Standings", icon: Trophy },
+  { to: "/members", label: "Members", short: "Members", icon: Users },
   { to: "/gallery", label: "Photos & Videos", short: "Photos", icon: Images },
   { to: "/news", label: "Club News", short: "News", icon: Newspaper },
 ] as const;
@@ -52,18 +53,18 @@ export function SiteHeader() {
           >
             About
           </Link>
+          {auth.isOrganizer ? (
+            <Button asChild size="sm">
+              <Link to="/admin">
+                <Settings2 aria-hidden="true" />
+                Manage site
+              </Link>
+            </Button>
+          ) : null}
           {auth.isSignedIn ? (
-            <>
-              <Button asChild size="sm">
-                <Link to="/admin">
-                  <Settings2 aria-hidden="true" />
-                  Manage site
-                </Link>
-              </Button>
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => void auth.signOut()}>
-                Sign out
-              </Button>
-            </>
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => void auth.signOut()}>
+              Sign out
+            </Button>
           ) : null}
         </div>
       </div>
@@ -77,13 +78,13 @@ export function MobileTabBar() {
       aria-label="Quick links"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {NAV.map((item) => (
           <li key={item.to}>
             <Link
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary"
+              className="flex h-16 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground data-[status=active]:text-primary"
             >
               <item.icon className="size-5" aria-hidden="true" />
               {item.short}
@@ -110,6 +111,7 @@ export function SiteFooter() {
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm sm:flex-col sm:gap-y-2">
           <Link to="/tournaments" className="hover:text-gold">Tournaments</Link>
           <Link to="/standings" className="hover:text-gold">Standings</Link>
+          <Link to="/members" className="hover:text-gold">Members</Link>
           <Link to="/gallery" className="hover:text-gold">Photos & Videos</Link>
           <Link to="/about" className="hover:text-gold">About BAGG</Link>
           {auth.isSignedIn ? (
@@ -117,7 +119,7 @@ export function SiteFooter() {
               Sign out
             </button>
           ) : (
-            <Link to="/auth" className="text-fairway-foreground/70 hover:text-gold">Organizer sign in</Link>
+            <Link to="/auth" className="text-fairway-foreground/70 hover:text-gold">Member sign in</Link>
           )}
         </div>
       </div>

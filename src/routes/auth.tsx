@@ -13,10 +13,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Organizer sign in | BAGG" },
-      { name: "description", content: "Sign in for BAGG organizers who update tournaments, news and photos." },
-      { property: "og:title", content: "Organizer sign in | BAGG" },
-      { property: "og:description", content: "Sign in for BAGG organizers." },
+      { title: "Sign in | BAGG" },
+      { name: "description", content: "Sign in for BAGG members and organizers." },
+      { property: "og:title", content: "Sign in | BAGG" },
+      { property: "og:description", content: "Sign in for BAGG members and organizers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -36,8 +36,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (auth.ready && auth.isSignedIn) void navigate({ to: "/admin" });
-  }, [auth.ready, auth.isSignedIn, navigate]);
+    if (auth.ready && auth.isSignedIn && auth.roleChecked) void navigate({ to: auth.isOrganizer ? "/admin" : "/members" });
+  }, [auth.ready, auth.isSignedIn, auth.roleChecked, auth.isOrganizer, navigate]);
 
   async function oauth(provider: "google" | "lovable") {
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
@@ -73,9 +73,9 @@ function AuthPage() {
 
   return (
     <div className="mx-auto max-w-sm px-4 py-14">
-      <h1 className="text-3xl font-semibold">Organizer sign in</h1>
+      <h1 className="text-3xl font-semibold">Member sign in</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        For club organizers who update tournaments, news and photos. Members don't need an account to use the site.
+        Members: use the email address on the club roster to see fellow members' contact details. Organizers sign in here to update the site.
       </p>
 
       <div className="mt-8 space-y-3">

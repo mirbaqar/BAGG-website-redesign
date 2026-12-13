@@ -20,6 +20,20 @@ describe("Public access boundaries", () => {
     });
     expect(response.status).toBe(401);
   });
+  it("hides member contact details from visitors", async () => {
+    const response = await fetch(`${base}/rest/v1/members?select=email,mobile,handicap_id`, { headers });
+    expect(response.status).toBe(401);
+  });
+
+  it("lists member names for visitors without contact details", async () => {
+    const response = await fetch(`${base}/rest/v1/public_members?select=*&limit=1`, { headers });
+    expect(response.status).toBe(200);
+    const rows = await response.json() as Record<string, unknown>[];
+    expect(rows.length).toBe(1);
+    expect(rows[0]).toHaveProperty("last_name");
+    for (const hidden of ["email", "mobile", "handicap_id"]) expect(rows[0]).not.toHaveProperty(hidden);
+  });
+
   it("denies visitors access to full award records", async () => {
     const response = await fetch(`${base}/rest/v1/honors?select=*`, { headers });
     expect(response.status).toBe(401);

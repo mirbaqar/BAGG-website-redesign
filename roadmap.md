@@ -11,3 +11,5 @@
 - [x] Copy verified 2026 POY standings and player results into Lovable Cloud.
 - [x] Add compact standings with player details, wins and top tens, plus organizer editing.
 - [x] Verify scoring rules and the standings page on desktop and phone.
+
+- [x] Members page: searchable roster with index, tournament history and performance; contact details and Handicap ID for signed-in members only.

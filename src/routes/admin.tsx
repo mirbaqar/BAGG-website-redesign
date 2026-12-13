@@ -21,6 +21,7 @@ const TABS = [
   { id: "photos", label: "Photos & videos" },
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
+  { id: "members", label: "Members" },
   { id: "settings", label: "BlueGolf & links" },
   { id: "organizers", label: "Organizers" },
 ] as const;
@@ -103,6 +104,17 @@ const STANDINGS_FIELDS: Field[] = [
   { name: "results", label: "Tournament outcomes", type: "textarea", help: "One line per event: Date | Tournament | Place | Points | Score. Example: Feb 15 | Desi Masters 2026 | T1 | 175 | 72. Wins and top tens are calculated from these places." },
   { name: "details_available", label: "Tournament details verified", type: "checkbox" },
   { name: "refreshed_on", label: "Last checked on BlueGolf", type: "date", required: true },
+];
+
+const MEMBER_FIELDS: Field[] = [
+  { name: "first_name", label: "First name", type: "text", required: true },
+  { name: "last_name", label: "Last name", type: "text", required: true },
+  { name: "handicap_id", label: "Handicap ID", type: "text", help: "Shown only to signed-in members." },
+  { name: "handicap_index", label: "Current index", type: "number", step: "0.1" },
+  { name: "index_updated", label: "Index as of", type: "text", placeholder: "Oct 28" },
+  { name: "email", label: "Email", type: "text", help: "Shown only to signed-in members. A member signs in with this address to see the contact list." },
+  { name: "mobile", label: "Mobile", type: "text", help: "Shown only to signed-in members." },
+  { name: "player_key", label: "BlueGolf player ID", type: "text", help: "Connects the member to their tournament history. Copy it from the same field under POY standings." },
 ];
 
 function AdminPage() {
@@ -200,6 +212,7 @@ function AdminPage() {
         ) : null}
         {active === "settings" ? <SettingsManager /> : null}
         {active === "standings" ? <ResourceManager table="poy_standings" singular="player standing" intro="Copied BlueGolf standings. Keep the official points total and update tournament outcomes to recalculate wins and top tens." fields={STANDINGS_FIELDS} orderBy="rank" ascending defaults={{ season: new Date().getFullYear(), refreshed_on: new Date().toLocaleDateString("en-CA"), details_available: true }} titleOf={(r) => str(r["player_name"])} subtitleOf={(r) => `${String(r["season"])} · #${String(r["rank"])} · ${String(r["points"])} points`} /> : null}
+        {active === "members" ? <ResourceManager table="members" singular="member" intro="The club roster shown on the Members page. Emails, phone numbers and Handicap IDs are visible only to signed-in members." fields={MEMBER_FIELDS} orderBy="last_name" ascending titleOf={(r) => `${str(r["first_name"])} ${str(r["last_name"])}`} subtitleOf={(r) => [r["handicap_index"] == null ? "" : `Index ${String(r["handicap_index"])}`, str(r["email"])].filter(Boolean).join(" · ")} /> : null}
         {active === "organizers" ? <OrganizersManager /> : null}
       </div>
     </div>

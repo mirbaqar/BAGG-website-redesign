@@ -45,3 +45,6 @@ use the editor.
 - Organizer numeric fields accept an optional `step`; POY points use decimal precision so official fractional totals remain editable.
 - The Standings page picks a POY season from the optional `season` search param (latest stored season by default); ranking movement compares `player_key` ranks with the stored previous season (`rankMovement`/`seasonRanks`), shown as unavailable when that season is not stored.
 - Points-only POY entries where BlueGolf lists every player as place 1 (bonus or league point allocations) are stored with place `—` so they never count as wins or top tens.
+- The roster lives in `members`; visitors read only the `public_members` projection (name, index, `player_key`), while email, mobile and Handicap ID come from the base table, readable only when `is_club_member()` (confirmed sign-in email on the roster) or organizer. Never add contact fields to the projection.
+- A member's tournament history is joined to `poy_standings` by `player_key`; career totals, search and sort rules live in `src/lib/members.ts` with tests in `src/test/members.test.ts`. Members page search and sort use the optional `q` and `sort` search params.
+- After sign-in, organizers go to Manage site and everyone else to Members; the header shows Manage site only to organizers.

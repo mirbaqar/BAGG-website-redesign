@@ -129,6 +129,46 @@ export type Database = {
           },
         ]
       }
+      members: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string
+          handicap_id: string
+          handicap_index: number | null
+          id: string
+          index_updated: string
+          last_name: string
+          mobile: string
+          player_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string
+          first_name: string
+          handicap_id?: string
+          handicap_index?: number | null
+          id?: string
+          index_updated?: string
+          last_name: string
+          mobile?: string
+          player_key?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string
+          handicap_id?: string
+          handicap_index?: number | null
+          id?: string
+          index_updated?: string
+          last_name?: string
+          mobile?: string
+          player_key?: string | null
+        }
+        Relationships: []
+      }
       organizer_emails: {
         Row: {
           added_at: string
@@ -357,6 +397,34 @@ export type Database = {
         }
         Relationships: []
       }
+      public_members: {
+        Row: {
+          first_name: string | null
+          handicap_index: number | null
+          id: string | null
+          index_updated: string | null
+          last_name: string | null
+          player_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          first_name?: string | null
+          handicap_index?: number | null
+          id?: string | null
+          index_updated?: string | null
+          last_name?: string | null
+          player_key?: string | null
+        }
+        Update: {
+          first_name?: string | null
+          handicap_index?: number | null
+          id?: string | null
+          index_updated?: string | null
+          last_name?: string | null
+          player_key?: string | null
+        }
+        Relationships: []
+      }
       public_site_settings: {
         Row: {
           announcement: string | null
@@ -403,6 +471,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_club_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       published_media_paths: {
         Args: { requested_paths: string[] }
         Returns: {

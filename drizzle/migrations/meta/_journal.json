@@ -36,6 +36,20 @@
       "when": 1797165375910,
       "tag": "0004_add_poy_standings",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797172543366,
+      "tag": "0005_add_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797172797079,
+      "tag": "0006_members_revoke_visitor_access",
+      "breakpoints": true
     }
   ]
 }
