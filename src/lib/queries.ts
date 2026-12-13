@@ -1,0 +1,102 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+import { resolveMedia } from "./media";
+
+export type Tournament = Tables<"tournaments">;
+export type Post = Tables<"posts">;
+export type Album = Tables<"albums">;
+export type MediaItem = Tables<"media_items">;
+export type Honor = Tables<"honors">;
+export type SiteSettings = Tables<"site_settings">;
+export type AlbumWithCount = Album & { item_count: number };
+
+const staleTime = 5 * 60_000;
+
+export const settingsQuery = queryOptions({
+  queryKey: ["settings"],
+  staleTime,
+  queryFn: async (): Promise<SiteSettings | null> => {
+    const { data, error } = await supabase.from("site_settings").select("*").maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
+export const tournamentsQuery = queryOptions({
+  queryKey: ["tournaments"],
+  staleTime,
+  queryFn: async (): Promise<Tournament[]> => {
+    const { data, error } = await supabase.from("tournaments").select("*").order("event_date");
+    if (error) throw new Error(error.message);
+    return resolveMedia(data, ["cover_image"]);
+  },
+});
+
+export const postsQuery = queryOptions({
+  queryKey: ["posts"],
+  staleTime,
+  queryFn: async (): Promise<Post[]> => {
+    const { data, error } = await supabase
+      .from("posts")
+      .select("*")
+      .order("pinned", { ascending: false })
+      .order("published_on", { ascending: false })
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
+export const honorsQuery = queryOptions({
+  queryKey: ["honors"],
+  staleTime,
+  queryFn: async (): Promise<Honor[]> => {
+    const { data, error } = await supabase
+      .from("honors")
+      .select("*")
+      .order("season", { ascending: false })
+      .order("sort_order");
+    if (error) throw new Error(error.message);
+    return resolveMedia(data, ["photo"]);
+  },
+});
+
+export const albumsQuery = queryOptions({
+  queryKey: ["albums"],
+  staleTime,
+  queryFn: async (): Promise<AlbumWithCount[]> => {
+    const { data, error } = await supabase
+      .from("albums")
+      .select("*, media_items(count)")
+      .order("event_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const rows = data.map(({ media_items, ...album }) => ({
+      ...album,
+      item_count: media_items[0]?.count ?? 0,
+    }));
+    return resolveMedia(rows, ["cover_image"]);
+  },
+});
+
+export const albumQuery = (albumId: string) =>
+  queryOptions({
+    queryKey: ["albums", albumId],
+    staleTime,
+    queryFn: async (): Promise<{ album: Album; items: MediaItem[] } | null> => {
+      const { data: album, error } = await supabase.from("albums").select("*").eq("id", albumId).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!album) return null;
+      const { data: items, error: itemsError } = await supabase
+        .from("media_items")
+        .select("*")
+        .eq("album_id", albumId)
+        .order("sort_order")
+        .order("created_at");
+      if (itemsError) throw new Error(itemsError.message);
+      return { album, items: await resolveMedia(items, ["src"]) };
+    },
+  });
