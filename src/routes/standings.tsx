@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
@@ -7,8 +7,13 @@ import { RouteError, RouteNotFound } from "@/components/route-states";
 import { PageIntro } from "@/components/site-chrome";
 import { StandingsList } from "@/components/standings-list";
 import { honorsQuery, settingsQuery, standingsQuery } from "@/lib/queries";
+import { seasonRanks } from "@/lib/standings";
 
 export const Route = createFileRoute("/standings")({
+  validateSearch: (search: Record<string, unknown>): { season?: number } => {
+    const season = Number(search["season"]);
+    return Number.isInteger(season) && season > 2000 ? { season } : {};
+  },
   loader: ({ context: { queryClient } }) =>
     Promise.all([queryClient.ensureQueryData(settingsQuery), queryClient.ensureQueryData(honorsQuery), queryClient.ensureQueryData(standingsQuery)]),
   head: () => ({
@@ -30,8 +35,12 @@ function StandingsPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const { data: honors } = useSuspenseQuery(honorsQuery);
   const { data: standings } = useSuspenseQuery(standingsQuery);
-  const standingsSeason = standings[0]?.season;
+  const { season: requested } = Route.useSearch();
+  const standingsSeasons = [...new Set(standings.map((player) => player.season))];
+  const standingsSeason = standingsSeasons.find((year) => year === requested) ?? standingsSeasons[0];
   const players = standings.filter((player) => player.season === standingsSeason);
+  const previousSeason = (standingsSeason ?? 0) - 1;
+  const previousRanks = seasonRanks(standings, previousSeason);
   const refreshedOn = players.map((player) => player.refreshed_on).sort()[0];
   const seasons = [...new Set(honors.map((h) => h.season))];
 
@@ -43,11 +52,32 @@ function StandingsPage() {
       <div className="mx-auto max-w-5xl space-y-12 px-4 py-10">
         {players.length > 0 ? (
           <section className="space-y-4">
+            {standingsSeasons.length > 1 ? (
+              <nav aria-label="Standings season" className="flex flex-wrap gap-2 border-b border-border pb-3">
+                {standingsSeasons.map((year) => {
+                  const active = year === standingsSeason;
+                  return (
+                    <Link
+                      key={year}
+                      to="/standings"
+                      search={year === standingsSeasons[0] ? {} : { season: year }}
+                      replace
+                      resetScroll={false}
+                      aria-current={active ? "page" : undefined}
+                      className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${active ? "bg-fairway text-fairway-foreground shadow-card" : "border border-border bg-card text-foreground hover:bg-secondary"}`}
+                    >
+                      {year}
+                    </Link>
+                  );
+                })}
+              </nav>
+            ) : null}
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div><h2 className="text-2xl font-semibold">{standingsSeason} standings</h2><p className="mt-1 text-sm text-muted-foreground">{players.length} players · Updated {refreshedOn} · Copied from BlueGolf</p></div>
-              <a href={`https://ncgaclub.bluegolf.com/bluegolf/ncgaclubbayareaggroup${String((standingsSeason ?? 2026) - 1).slice(-2)}/poy/playeroftheyearpoy/index.htm?start=0&sort=standings`} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary underline underline-offset-4">Previous season on BlueGolf ↗</a>
+              <a href={`https://ncgaclub.bluegolf.com/bluegolf/ncgaclubbayareaggroup${String(standingsSeason ?? 2026).slice(-2)}/poy/playeroftheyearpoy/index.htm?start=0&sort=standings`} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary underline underline-offset-4">{standingsSeason} standings on BlueGolf ↗</a>
             </div>
-            <StandingsList players={players} />
+            <StandingsList key={standingsSeason} players={players} previousRanks={previousRanks} previousSeason={previousSeason} />
+            <p className="text-xs leading-relaxed text-muted-foreground">{previousRanks ? `The “vs ${previousSeason}” column shows places gained or lost against the ${previousSeason} final ranking; “New” means the player was not ranked that season. ` : `No ${previousSeason} standings are available on BlueGolf, so ranking movement cannot be shown for this season. `}</p>
             <p className="text-xs leading-relaxed text-muted-foreground">Wins include tied firsts. Top 10 includes wins and ties at tenth. Finishes follow BlueGolf’s POY breakdown, which may reflect flight or contest places, not an overall tournament placing. Official points are kept as listed by BlueGolf. This is a periodically refreshed snapshot, not a live feed.</p>
           </section>
         ) : null}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { finishMetrics, parsePlayerResults } from "@/lib/standings";
+import { finishMetrics, parsePlayerResults, rankMovement, seasonRanks } from "@/lib/standings";
 
 const result = (place: string) => ({ date: "Feb 15", tournament: "Event", place, points: 0, scores: "" });
 
@@ -23,5 +23,24 @@ describe("POY finish metrics", () => {
       { date: "Oct 17-18", tournament: "Desi Championship at BnB", place: "3", points: 125, scores: "77-81--158" },
       { date: "Feb 15", tournament: "Event", place: "T1", points: 112.5, scores: "77" },
     ]);
+  });
+});
+describe("POY ranking movement from the previous season", () => {
+  it("reports places gained when the rank improved", () => {
+    expect(rankMovement(8, 23)).toEqual({ kind: "up", places: 15 });
+  });
+  it("reports places lost when the rank dropped", () => {
+    expect(rankMovement(23, 20)).toEqual({ kind: "down", places: 3 });
+  });
+  it("reports no change for the same rank", () => {
+    expect(rankMovement(2, 2)).toEqual({ kind: "same" });
+  });
+  it("marks a player missing from the previous season as new", () => {
+    expect(rankMovement(9, undefined)).toEqual({ kind: "new" });
+  });
+  it("has no comparison when the previous season was not copied", () => {
+    const players = [{ season: 2024, player_key: "a", rank: 1 }];
+    expect(seasonRanks(players, 2023)).toBeNull();
+    expect(seasonRanks(players, 2024)?.get("a")).toBe(1);
   });
 });

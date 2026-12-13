@@ -27,3 +27,18 @@ export function finishMetrics(results: PlayerResult[]) {
 export function formatPoints(points: number) {
   return points.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
+
+export type RankMovement = { kind: "up" | "down"; places: number } | { kind: "same" } | { kind: "new" };
+
+/** Ranking change from the previous season; a player absent from that season is new. */
+export function rankMovement(rank: number, previousRank: number | undefined): RankMovement {
+  if (previousRank === undefined) return { kind: "new" };
+  if (previousRank === rank) return { kind: "same" };
+  return previousRank > rank ? { kind: "up", places: previousRank - rank } : { kind: "down", places: rank - previousRank };
+}
+
+/** Player ranks for one season keyed by player, or null when that season was not copied. */
+export function seasonRanks(players: { season: number; player_key: string; rank: number }[], season: number): Map<string, number> | null {
+  const ranks = new Map(players.filter((player) => player.season === season).map((player) => [player.player_key, player.rank]));
+  return ranks.size > 0 ? ranks : null;
+}

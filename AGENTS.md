@@ -43,3 +43,5 @@ use the editor.
 - BlueGolf season schedule links are built per year in `src/lib/bluegolf.ts` (current and previous year only, missing years); the Tournaments page shows the current year on the page and links the previous year straight to BlueGolf in a new tab, so a new year needs no content change.
 
 - Organizer numeric fields accept an optional `step`; POY points use decimal precision so official fractional totals remain editable.
+- The Standings page picks a POY season from the optional `season` search param (latest stored season by default); ranking movement compares `player_key` ranks with the stored previous season (`rankMovement`/`seasonRanks`), shown as unavailable when that season is not stored.
+- Points-only POY entries where BlueGolf lists every player as place 1 (bonus or league point allocations) are stored with place `—` so they never count as wins or top tens.

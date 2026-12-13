@@ -1,26 +1,44 @@
 import { ChevronDown, ExternalLink, Trophy } from "lucide-react";
 
 import type { Tables } from "@/integrations/supabase/types";
-import { finishMetrics, formatPoints, parsePlayerResults } from "@/lib/standings";
+import { finishMetrics, formatPoints, parsePlayerResults, rankMovement, type RankMovement } from "@/lib/standings";
 
-export function StandingsList({ players }: { players: Tables<"poy_standings">[] }) {
+function Movement({ move }: { move: RankMovement | null }) {
+  if (!move) return <span className="text-muted-foreground">—</span>;
+  if (move.kind === "new") return <span className="rounded-full bg-gold/25 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-foreground">New</span>;
+  if (move.kind === "same") return <span className="text-muted-foreground"><span aria-hidden="true">=</span><span className="sr-only">No change</span></span>;
+  const up = move.kind === "up";
+  return (
+    <span className={`whitespace-nowrap font-semibold tabular-nums ${up ? "text-primary" : "text-destructive"}`}>
+      <span aria-hidden="true">{up ? "▲" : "▼"}</span> {move.places}
+      <span className="sr-only">{up ? " places up" : " places down"}</span>
+    </span>
+  );
+}
+
+export function StandingsList({ players, previousRanks, previousSeason }: { players: Tables<"poy_standings">[]; previousRanks: Map<string, number> | null; previousSeason: number }) {
+  const rankCounts = new Map<number, number>();
+  for (const player of players) rankCounts.set(player.rank, (rankCounts.get(player.rank) ?? 0) + 1);
   return (
     <section aria-label="Player standings" className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div className="grid grid-cols-[2rem_minmax(0,1fr)_4.5rem] gap-2 bg-fairway px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fairway-foreground sm:grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem_4rem_6rem]">
-        <span>#</span><span>Player</span><span className="hidden text-center sm:block">Events</span><span className="hidden text-center sm:block">Wins</span><span className="hidden text-center sm:block">Top 10</span><span className="text-right">Points</span>
+      <div className="grid grid-cols-[2rem_minmax(0,1fr)_4.5rem] gap-2 bg-fairway px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fairway-foreground sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_3.5rem_4rem_5.5rem]">
+        <span>#</span><span>Player</span><span className="hidden text-center sm:block">vs {previousSeason}</span><span className="hidden text-center sm:block">Events</span><span className="hidden text-center sm:block">Wins</span><span className="hidden text-center sm:block">Top 10</span><span className="text-right">Points</span>
       </div>
       <div className="divide-y divide-border">
         {players.map((player) => {
           const results = parsePlayerResults(player.results);
           const { wins, topTens } = finishMetrics(results);
+          const move = previousRanks ? rankMovement(player.rank, previousRanks.get(player.player_key)) : null;
+          const rankLabel = `${(rankCounts.get(player.rank) ?? 0) > 1 ? "T" : ""}${player.rank}`;
           return (
             <details key={player.id} className="group" data-testid={`player-${player.player_key}`}>
-              <summary className={`grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_4.5rem] items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[2.5rem_minmax(0,1fr)_4rem_4rem_4rem_6rem] ${player.rank <= 3 ? "bg-gold/10" : ""}`}>
-                <span className="text-sm font-semibold text-muted-foreground">{player.rank <= 3 ? <span className="flex items-center gap-1 text-primary"><Trophy className="size-3.5" aria-hidden="true" />{player.rank}</span> : player.rank}</span>
+              <summary className={`grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_4.5rem] items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_3.5rem_4rem_5.5rem] ${player.rank <= 3 ? "bg-gold/10" : ""}`}>
+                <span className="text-sm font-semibold text-muted-foreground">{player.rank <= 3 ? <span className="flex items-center gap-1 text-primary"><Trophy className="size-3.5" aria-hidden="true" />{rankLabel}</span> : rankLabel}</span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold sm:text-base">{player.player_name}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" /></span>
-                  <span className="mt-1 block text-xs text-muted-foreground sm:hidden">{player.events_played} events · {player.details_available ? `${wins} wins · ${topTens} top 10` : "Finishes unavailable"}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground sm:hidden">{move ? <><Movement move={move} /> · </> : null}{player.events_played} events · {player.details_available ? `${wins} wins · ${topTens} top 10` : "Finishes unavailable"}</span>
                 </span>
+                <span className="hidden text-center text-sm sm:block" data-testid="movement"><Movement move={move} /></span>
                 <span className="hidden text-center text-sm tabular-nums sm:block">{player.events_played}</span>
                 <span className="hidden text-center text-sm tabular-nums sm:block">{player.details_available ? wins : "—"}</span>
                 <span className="hidden text-center text-sm tabular-nums sm:block">{player.details_available ? topTens : "—"}</span>
