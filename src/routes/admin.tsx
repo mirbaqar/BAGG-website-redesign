@@ -19,7 +19,7 @@ import { GUIDE_DOCUMENTS } from "@/lib/guidelines";
 const TABS = [
   { id: "tournaments", label: "Tournaments" },
   { id: "news", label: "Announcements" },
-  { id: "guidelines", label: "Club guidelines" },
+  { id: "guidelines", label: "Guidelines" },
   { id: "photos", label: "Memories" },
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
@@ -42,9 +42,9 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Manage site | BAGG" },
-      { name: "description", content: "Update BAGG tournaments, announcements, club guidelines, photos and BlueGolf links." },
+      { name: "description", content: "Update BAGG tournaments, announcements, guidelines, photos and BlueGolf links." },
       { property: "og:title", content: "Manage site | BAGG" },
-      { property: "og:description", content: "Update BAGG tournaments, announcements, club guidelines, photos and BlueGolf links." },
+      { property: "og:description", content: "Update BAGG tournaments, announcements, guidelines, photos and BlueGolf links." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -215,7 +215,7 @@ function AdminPage() {
           <ResourceManager
             table="guidelines"
             singular="section"
-            intro="Sections of the Members Handbook and the Bylaws shown on the Club Guidelines page. Edit the text here when a document is amended."
+            intro="Sections of the Members Handbook and the Bylaws shown on the Guidelines page. Edit the text here when a document is amended."
             fields={GUIDELINE_FIELDS}
             orderBy="sort_order"
             ascending

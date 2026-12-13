@@ -40,6 +40,9 @@ export function AlbumCard({ album, eager = false }: { album: AlbumWithCount; eag
       </div>
       <div className="p-4">
         <h3 className="truncate text-lg font-semibold">{album.title}</h3>
+        {album.description ? (
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/80">{album.description}</p>
+        ) : null}
         <p className="mt-0.5 text-sm text-muted-foreground">
           {[
             album.event_date ? formatDate(album.event_date, { month: "long", day: "numeric", year: "numeric" }) : null,

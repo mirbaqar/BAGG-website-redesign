@@ -61,7 +61,7 @@ function AboutPage() {
             <Button asChild variant="outline">
               <Link to="/guidelines">
                 <BookOpen aria-hidden="true" />
-                Club guidelines
+                Guidelines
               </Link>
             </Button>
             {settings?.contact_email ? (

@@ -51,7 +51,7 @@ function HomePage() {
     { to: "/tournaments", label: "Full schedule", note: "Dates, courses, registration", icon: CalendarDays },
     { to: "/standings", label: "Standings", note: "Player of the Year points", icon: Trophy },
     { to: "/gallery", label: "Memories", note: "Photos and videos from tournaments and club social events", icon: Images },
-    { to: "/guidelines", label: "Club guidelines", note: "Handbook, rules and bylaws", icon: BookOpen },
+    { to: "/guidelines", label: "Guidelines", note: "Handbook, rules and bylaws", icon: BookOpen },
   ] as const;
 
   return (
@@ -222,7 +222,7 @@ function HomePage() {
               <Button asChild variant="outline">
                 <Link to="/guidelines">
                   <BookOpen aria-hidden="true" />
-                  Club guidelines
+                  Guidelines
                 </Link>
               </Button>
             </div>

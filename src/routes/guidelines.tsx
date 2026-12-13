@@ -25,9 +25,9 @@ export const Route = createFileRoute("/guidelines")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(guidelinesQuery),
   head: () => ({
     meta: [
-      { title: "Club Guidelines | BAGG" },
+      { title: "Guidelines | BAGG" },
       { name: "description", content: "Search the Bay Area Golf Group Members Handbook and Bylaws: local rules, tie breakers, game formats, membership, dues, elections and conduct." },
-      { property: "og:title", content: "Club Guidelines | BAGG" },
+      { property: "og:title", content: "Guidelines | BAGG" },
       { property: "og:description", content: "The BAGG Members Handbook and Bylaws, searchable by topic." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -94,7 +94,7 @@ function GuidelinesPage() {
 
   return (
     <div>
-      <PageIntro eyebrow="Handbook & bylaws" title="Club Guidelines">
+      <PageIntro eyebrow="Handbook & bylaws" title="Guidelines">
         How BAGG runs its tournaments and its club. Search for a topic, or browse the Members Handbook and the Bylaws below.
       </PageIntro>
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:py-10">

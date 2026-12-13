@@ -21,3 +21,5 @@
 
 - [x] Trial gallery: three themed albums with 22 captioned photos and videos from the old BAGG gallery; videos show a preview image.
 - [ ] Waiting on the club: feedback on the trial albums before bringing over the remaining ~140 old-gallery items.
+
+- [x] Shorten Guidelines labels and enrich Memories album descriptions; verified on desktop and phone.

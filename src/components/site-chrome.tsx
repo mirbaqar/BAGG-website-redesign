@@ -11,7 +11,7 @@ const NAV = [
   { to: "/standings", label: "Standings", short: "Standings", icon: Trophy },
   { to: "/members", label: "Members", short: "Members", icon: Users },
   { to: "/gallery", label: "Memories", short: "Memories", icon: Images },
-  { to: "/guidelines", label: "Club Guidelines", short: "Guidelines", icon: BookOpen },
+  { to: "/guidelines", label: "Guidelines", short: "Guidelines", icon: BookOpen },
 ] as const;
 
 export function SiteHeader() {
@@ -112,7 +112,7 @@ export function SiteFooter() {
           <Link to="/standings" className="hover:text-gold">Standings</Link>
           <Link to="/members" className="hover:text-gold">Members</Link>
           <Link to="/gallery" className="hover:text-gold">Memories</Link>
-          <Link to="/guidelines" className="hover:text-gold">Club Guidelines</Link>
+          <Link to="/guidelines" className="hover:text-gold">Guidelines</Link>
           <Link to="/about" className="hover:text-gold">About BAGG</Link>
           {auth.isSignedIn ? (
             <button type="button" className="text-left hover:text-gold" onClick={() => void auth.signOut()}>
