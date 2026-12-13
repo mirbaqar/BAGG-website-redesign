@@ -1,0 +1,1 @@
+ALTER POLICY "Organizers manage membership requests" ON public.membership_requests USING ((select public.has_role((select auth.uid()), 'admin'::public.app_role))) WITH CHECK ((select public.has_role((select auth.uid()), 'admin'::public.app_role)));

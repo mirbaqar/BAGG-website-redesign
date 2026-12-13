@@ -212,6 +212,40 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_requests: {
+        Row: {
+          city: string
+          created_at: string
+          email: string
+          golf_background: string
+          id: string
+          message: string
+          name: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          created_at?: string
+          email: string
+          golf_background?: string
+          id?: string
+          message?: string
+          name: string
+          phone?: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          email?: string
+          golf_background?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+        }
+        Relationships: []
+      }
       organizer_emails: {
         Row: {
           added_at: string

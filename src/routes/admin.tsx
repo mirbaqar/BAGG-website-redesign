@@ -24,6 +24,7 @@ const TABS = [
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
   { id: "members", label: "Members" },
+  { id: "requests", label: "Membership requests" },
   { id: "settings", label: "BlueGolf & links" },
   { id: "organizers", label: "Organizers" },
 ] as const;
@@ -222,6 +223,25 @@ function AdminPage() {
             defaults={{ document: "handbook", sort_order: 0 }}
             titleOf={(r) => str(r["title"])}
             subtitleOf={(r) => [GUIDE_DOCUMENTS.find((doc) => doc.id === r["document"])?.short ?? "", str(r["reference"]), str(r["topic"])].filter(Boolean).join(" · ")}
+          />
+        ) : null}
+        {active === "requests" ? (
+          <ResourceManager
+            table="membership_requests"
+            singular="request"
+            intro="Private requests submitted through Join BAGG, newest first. Open Edit to read the full details; submitting a request does not add someone to the member roster."
+            fields={[
+              { name: "name", label: "Full name", type: "text", required: true },
+              { name: "email", label: "Email", type: "text", required: true },
+              { name: "phone", label: "Phone", type: "text" },
+              { name: "city", label: "City", type: "text" },
+              { name: "golf_background", label: "Golf background", type: "textarea" },
+              { name: "message", label: "Message", type: "textarea" },
+            ]}
+            orderBy="created_at"
+            ascending={false}
+            titleOf={(r) => str(r["name"])}
+            subtitleOf={(r) => [str(r["email"]), str(r["city"]), formatDate(str(r["created_at"]).slice(0, 10))].filter(Boolean).join(" · ")}
           />
         ) : null}
         {active === "photos" ? <AlbumsManager /> : null}

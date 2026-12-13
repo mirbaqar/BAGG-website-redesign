@@ -23,3 +23,6 @@
 - [ ] Waiting on the club: feedback on the trial albums before bringing over the remaining ~140 old-gallery items.
 
 - [x] Shorten Guidelines labels and enrich Memories album descriptions; verified on desktop and phone.
+
+- [x] Add Join BAGG request form and private organizer request list; verified stored submission, owner email send, desktop/phone form and privacy tests. Organizer list UI could not be exercised because the available signed-in account is not an organizer.
+- [ ] Waiting on a verified sending domain: deliver membership requests specifically to mirbaqar@gmail.com rather than the project owner’s Lovable sign-in address.

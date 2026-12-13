@@ -5,6 +5,11 @@ const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 const headers = { apikey: key };
 
 describe("Public access boundaries", () => {
+  it("keeps membership requests private from visitors", async () => {
+    const response = await fetch(`${base}/rest/v1/membership_requests?select=*`, { headers });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([]);
+  });
   it("keeps standings readable for visitors", async () => {
     const response = await fetch(`${base}/rest/v1/poy_standings?select=player_name,points&limit=1`, { headers });
     expect(response.status).toBe(200);

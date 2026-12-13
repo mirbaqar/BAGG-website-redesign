@@ -50,14 +50,12 @@ function AboutPage() {
             with registration, live scoring, results and Player of the Year points handled through BlueGolf.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {settings?.join_url ? (
               <Button asChild>
-                <a href={settings.join_url} target="_blank" rel="noreferrer">
+                <Link to="/join">
                   <UserPlus aria-hidden="true" />
                   Join BAGG
-                </a>
+                </Link>
               </Button>
-            ) : null}
             <Button asChild variant="outline">
               <Link to="/guidelines">
                 <BookOpen aria-hidden="true" />
