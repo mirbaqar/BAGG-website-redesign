@@ -20,7 +20,7 @@ const TABS = [
   { id: "tournaments", label: "Tournaments" },
   { id: "news", label: "Announcements" },
   { id: "guidelines", label: "Club guidelines" },
-  { id: "photos", label: "Photos & videos" },
+  { id: "photos", label: "Memories" },
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
   { id: "members", label: "Members" },

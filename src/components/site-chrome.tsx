@@ -10,7 +10,7 @@ const NAV = [
   { to: "/tournaments", label: "Tournaments", short: "Events", icon: CalendarDays },
   { to: "/standings", label: "Standings", short: "Standings", icon: Trophy },
   { to: "/members", label: "Members", short: "Members", icon: Users },
-  { to: "/gallery", label: "Photos & Videos", short: "Photos", icon: Images },
+  { to: "/gallery", label: "Memories", short: "Memories", icon: Images },
   { to: "/guidelines", label: "Club Guidelines", short: "Guidelines", icon: BookOpen },
 ] as const;
 
@@ -111,7 +111,7 @@ export function SiteFooter() {
           <Link to="/tournaments" className="hover:text-gold">Tournaments</Link>
           <Link to="/standings" className="hover:text-gold">Standings</Link>
           <Link to="/members" className="hover:text-gold">Members</Link>
-          <Link to="/gallery" className="hover:text-gold">Photos & Videos</Link>
+          <Link to="/gallery" className="hover:text-gold">Memories</Link>
           <Link to="/guidelines" className="hover:text-gold">Club Guidelines</Link>
           <Link to="/about" className="hover:text-gold">About BAGG</Link>
           {auth.isSignedIn ? (

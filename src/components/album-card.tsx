@@ -6,12 +6,12 @@ import type { AlbumWithCount } from "@/lib/queries";
 
 export const ALBUM_CATEGORIES = [
   { value: "tournament", label: "Tournaments" },
-  { value: "club_event", label: "Club events" },
+  { value: "club_event", label: "Club Social Events" },
   { value: "outing", label: "Group outings" },
 ] as const;
 
 export function categoryLabel(value: string): string {
-  return ALBUM_CATEGORIES.find((c) => c.value === value)?.label ?? "Club events";
+  return ALBUM_CATEGORIES.find((c) => c.value === value)?.label ?? "Club Social Events";
 }
 
 export function AlbumCard({ album, eager = false }: { album: AlbumWithCount; eager?: boolean }) {

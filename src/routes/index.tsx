@@ -50,7 +50,7 @@ function HomePage() {
   const shortcuts = [
     { to: "/tournaments", label: "Full schedule", note: "Dates, courses, registration", icon: CalendarDays },
     { to: "/standings", label: "Standings", note: "Player of the Year points", icon: Trophy },
-    { to: "/gallery", label: "Photos & videos", note: "Tournaments and club events", icon: Images },
+    { to: "/gallery", label: "Memories", note: "Photos and videos from tournaments and club social events", icon: Images },
     { to: "/guidelines", label: "Club guidelines", note: "Handbook, rules and bylaws", icon: BookOpen },
   ] as const;
 

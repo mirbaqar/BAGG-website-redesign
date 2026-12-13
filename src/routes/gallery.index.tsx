@@ -14,10 +14,10 @@ export const Route = createFileRoute("/gallery/")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(albumsQuery),
   head: () => ({
     meta: [
-      { title: "Photos & videos | BAGG" },
-      { name: "description", content: "Photos and videos from BAGG tournaments, club events and group outings." },
-      { property: "og:title", content: "Photos & videos | BAGG" },
-      { property: "og:description", content: "Photos and videos from BAGG tournaments, club events and group outings." },
+      { title: "Memories | BAGG" },
+      { name: "description", content: "Photos and videos from BAGG tournaments, club social events and group outings." },
+      { property: "og:title", content: "Memories | BAGG" },
+      { property: "og:description", content: "Photos and videos from BAGG tournaments, club social events and group outings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -38,8 +38,8 @@ function GalleryPage() {
 
   return (
     <div>
-      <PageIntro eyebrow="Memories" title="Photos & videos">
-        Tournaments, club events and group outings.
+      <PageIntro eyebrow="Photos & videos" title="Memories">
+        Tournaments, club social events and group outings.
       </PageIntro>
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap gap-2">
