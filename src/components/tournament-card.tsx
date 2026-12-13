@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { WinnersList } from "@/components/winners-list";
 import { formatDate } from "@/lib/dates";
 import type { Tournament } from "@/lib/queries";
-import { KIND_LABEL, STATUS_LABEL, tournamentStatus } from "@/lib/tournaments";
+import { KIND_LABEL, STATUS_LABEL, tournamentDays, tournamentStatus } from "@/lib/tournaments";
 
 export function TournamentCard({
   tournament: t,
@@ -20,6 +20,7 @@ export function TournamentCard({
 }) {
   const status = tournamentStatus(t, today);
   const done = status === "completed";
+  const days = tournamentDays(t);
   const kindLabel = KIND_LABEL[t.kind];
   const outside = t.kind === "outside_event";
   const major = !outside && /\bmajor\b/i.test(`${t.name} ${t.format ?? ""}`);
@@ -84,11 +85,11 @@ export function TournamentCard({
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {formatDate(t.event_date, { month: "short" })}
           </span>
-          <span className="font-display text-3xl font-semibold text-primary sm:text-4xl">
-            {formatDate(t.event_date, { day: "numeric" })}
+          <span className={`whitespace-nowrap font-display font-semibold text-primary ${days.length ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+            {days.length ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(days[1]!.date, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
           </span>
           <span className="text-xs text-muted-foreground">
-            {formatDate(t.event_date, { weekday: "short", year: "numeric" })}
+            {days.length ? formatDate(t.event_date, { year: "numeric" }) : formatDate(t.event_date, { weekday: "short", year: "numeric" })}
           </span>
         </div>
         <div className="min-w-0 p-5">
@@ -122,7 +123,22 @@ export function TournamentCard({
               Register by {formatDate(t.registration_deadline, { month: "long", day: "numeric" })}
             </p>
           ) : null}
-          {t.details ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.details}</p> : null}
+          {days.length ? (
+            <div role="group" aria-label={`${t.name} tournament days`} className="mt-4 divide-y divide-gold/30 overflow-hidden rounded-xl border border-gold/40 bg-card/70">
+              {days.map((day) => (
+                <div key={day.date} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
+                    <p className="font-semibold">{formatDate(day.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{day.course}</p>
+                    <p className="text-sm text-muted-foreground">First tee {day.teeTime}{day.tentativeTeeTime ? " (tentative)" : ""}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : t.details ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.details}</p> : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {!done && t.bluegolf_url ? (
               <Button asChild className={status === "registration_open" ? "bg-gold text-gold-foreground hover:bg-gold/90" : ""}>

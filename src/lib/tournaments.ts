@@ -39,6 +39,22 @@ export const KIND_LABEL: Record<string, string> = {
   outside_event: "Non-BAGG event",
 };
 
+/** Expand stored two-day round details for display, without duplicating the tournament. */
+export function tournamentDays(t: { event_date: string; details: string | null }) {
+  const details = t.details ?? "";
+  const range = /Played [A-Za-z]+ (\d{1,2})\s*[–-]\s*(\d{1,2}), (\d{4})\./.exec(details);
+  if (!range || Number(range[2]) !== Number(range[1]) + 1 || Number(range[1]) !== Number(t.event_date.slice(8)) || range[3] !== t.event_date.slice(0, 4)) return [];
+  const rounds = [...details.matchAll(/day ([12]) on the (.*?) \(first tee ([^)]+)\)/gi)];
+  if (rounds.length !== 2 || rounds[0]?.[1] !== "1" || rounds[1]?.[1] !== "2") return [];
+  return rounds.map((round) => ({
+    day: Number(round[1]),
+    date: `${t.event_date.slice(0, 8)}${String(Number(range[1]) + Number(round[1]) - 1).padStart(2, "0")}`,
+    course: round[2] ?? "",
+    teeTime: round[3] ?? "",
+    tentativeTeeTime: /tee times are tentative/i.test(details),
+  }));
+}
+
 /** The soonest BAGG tournament that is today or later; club and non-BAGG events are skipped. */
 export function nextTournament<T extends { event_date: string; kind?: string }>(list: T[], today: string): T | null {
   const upcoming = list.filter((t) => t.event_date >= today && (t.kind ?? "tournament") === "tournament");

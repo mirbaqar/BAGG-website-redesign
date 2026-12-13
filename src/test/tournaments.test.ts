@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { nextTournament, pastTournaments, tournamentStatus } from "@/lib/tournaments";
+import { nextTournament, pastTournaments, tournamentDays, tournamentStatus } from "@/lib/tournaments";
 
 const base = { registration_deadline: null, bluegolf_url: "https://bluegolf.example/event" };
+
+describe("two-day Major display", () => {
+  it("lists both Coyote Creek days with their respective courses and tee times", () => {
+    expect(tournamentDays({ event_date: "2027-09-25", details: "Played September 25 – 26, 2027. Day 1 on the Valley Course (first tee 8:00 AM), day 2 on the Tournament Course (first tee 10:00 AM). Tee times are tentative." })).toEqual([
+      { day: 1, date: "2027-09-25", course: "Valley Course", teeTime: "8:00 AM", tentativeTeeTime: true },
+      { day: 2, date: "2027-09-26", course: "Tournament Course", teeTime: "10:00 AM", tentativeTeeTime: true },
+    ]);
+  });
+
+  it("does not split ordinary entries or long-running leagues", () => {
+    expect(tournamentDays({ event_date: "2027-03-20", details: null })).toEqual([]);
+    expect(tournamentDays({ event_date: "2026-01-10", details: "Played January 10 – April 12, 2026." })).toEqual([]);
+  });
+});
 
 describe("tournament status", () => {
   it("never invites registration for a tournament that has been played", () => {
