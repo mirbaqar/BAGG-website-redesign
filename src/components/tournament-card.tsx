@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { WinnersList } from "@/components/winners-list";
 import { formatDate } from "@/lib/dates";
 import type { Tournament } from "@/lib/queries";
-import { KIND_LABEL, STATUS_LABEL, tournamentDays, tournamentStatus } from "@/lib/tournaments";
+import { KIND_LABEL, STATUS_LABEL, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
 
 export function TournamentCard({
   tournament: t,
@@ -21,6 +21,9 @@ export function TournamentCard({
   const status = tournamentStatus(t, today);
   const done = status === "completed";
   const days = tournamentDays(t);
+  const endDate = days[1]?.date ?? tournamentEndDate(t);
+  const dayCount = endDate ? Number(endDate.slice(8)) - Number(t.event_date.slice(8)) + 1 : 1;
+  const joiner = dayCount > 2 ? " – " : " & ";
   const kindLabel = KIND_LABEL[t.kind];
   const outside = t.kind === "outside_event";
   const clubEvent = t.kind === "club_event";
@@ -52,9 +55,9 @@ export function TournamentCard({
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
           {t.course ? <CourseLogo course={t.course} className="h-11 w-16 p-1" /> : <span />}
           <div className="min-w-0">
-            <p className="text-base font-bold text-foreground">{formatDate(t.event_date, { weekday: "long" })}</p>
+            <p className="text-base font-bold text-foreground">{formatDate(t.event_date, { weekday: "long" })}{endDate ? `${joiner}${formatDate(endDate, { weekday: "long" })}` : ""}</p>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <span className="text-base font-bold normal-case tracking-normal text-primary">{formatDate(t.event_date, { month: "long", day: "numeric" })}</span>
+              <span className="text-base font-bold normal-case tracking-normal text-primary">{formatDate(t.event_date, { month: "long", day: "numeric" })}{endDate ? `–${formatDate(endDate, { day: "numeric" })}` : ""}</span>
               {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug">{t.name}</h3>
@@ -89,13 +92,13 @@ export function TournamentCard({
       <div className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)]">
         <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
           <span className="w-full text-lg font-bold leading-tight text-foreground sm:mb-2 sm:text-base">
-            {days.length ? `${formatDate(t.event_date, { weekday: "short" })} & ${formatDate(days[1]!.date, { weekday: "short" })}` : formatDate(t.event_date, { weekday: "long" })}
+            {endDate ? `${formatDate(t.event_date, { weekday: "short" })}${joiner}${formatDate(endDate, { weekday: "short" })}` : formatDate(t.event_date, { weekday: "long" })}
           </span>
           <span className="text-xl font-bold uppercase tracking-wide text-primary sm:text-2xl">
             {formatDate(t.event_date, { month: "short" })}
           </span>
-          <span className={`whitespace-nowrap font-display font-semibold text-primary ${days.length ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
-            {days.length ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(days[1]!.date, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
+          <span className={`whitespace-nowrap font-display font-semibold text-primary ${endDate ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+            {endDate ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(endDate, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
           </span>
         </div>
         <div className="min-w-0 p-5">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextTournament, pastTournaments, tournamentDays, tournamentStatus } from "@/lib/tournaments";
+import { nextTournament, pastTournaments, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
 
 const base = { registration_deadline: null, bluegolf_url: "https://bluegolf.example/event" };
 
@@ -15,6 +15,17 @@ describe("two-day Major display", () => {
   it("does not split ordinary entries or long-running leagues", () => {
     expect(tournamentDays({ event_date: "2027-03-20", details: null })).toEqual([]);
     expect(tournamentDays({ event_date: "2026-01-10", details: "Played January 10 – April 12, 2026." })).toEqual([]);
+  });
+});
+
+describe("multi-day event dates", () => {
+  it("shows the CC Cup through its last listed day", () => {
+    expect(tournamentEndDate({ event_date: "2027-09-09", details: "Three-day event within September 9 – 12, 2027; exact playing days and venue to be announced." })).toBe("2027-09-12");
+  });
+
+  it("keeps single-day events and long-running leagues on one date", () => {
+    expect(tournamentEndDate({ event_date: "2027-03-20", details: null })).toBeNull();
+    expect(tournamentEndDate({ event_date: "2026-01-10", details: "Played January 10 – April 12, 2026." })).toBeNull();
   });
 });
 

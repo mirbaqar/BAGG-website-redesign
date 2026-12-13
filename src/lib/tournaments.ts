@@ -55,6 +55,19 @@ export function tournamentDays(t: { event_date: string; details: string | null }
   }));
 }
 
+/**
+ * Last day of an event whose details give a same-month date range starting on its date
+ * ("September 9 – 12, 2027"), so the card shows every day instead of only the first.
+ */
+export function tournamentEndDate(t: { event_date: string; details: string | null }): string | null {
+  const range = /[A-Za-z]+ (\d{1,2})\s*[–-]\s*(\d{1,2}), (\d{4})/.exec(t.details ?? "");
+  if (!range) return null;
+  const start = Number(range[1]);
+  const end = Number(range[2]);
+  if (start !== Number(t.event_date.slice(8)) || range[3] !== t.event_date.slice(0, 4) || end <= start || end - start > 6) return null;
+  return `${t.event_date.slice(0, 8)}${String(end).padStart(2, "0")}`;
+}
+
 /** The soonest BAGG tournament that is today or later; club and non-BAGG events are skipped. */
 export function nextTournament<T extends { event_date: string; kind?: string }>(list: T[], today: string): T | null {
   const upcoming = list.filter((t) => t.event_date >= today && (t.kind ?? "tournament") === "tournament");
