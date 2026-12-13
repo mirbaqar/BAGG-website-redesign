@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ExternalLink, Images, MapPin } from "lucide-react";
+import { CalendarDays, ExternalLink, Globe2, Images, MapPin, Trophy } from "lucide-react";
 
 import { CourseLogo } from "@/components/course-logo";
 import { Badge } from "@/components/ui/badge";
@@ -21,10 +21,28 @@ export function TournamentCard({
   const status = tournamentStatus(t, today);
   const done = status === "completed";
   const kindLabel = KIND_LABEL[t.kind];
+  const outside = t.kind === "outside_event";
+  const major = !outside && /\bmajor\b/i.test(`${t.name} ${t.format ?? ""}`);
+  const cardTone = outside
+    ? "border-dashed border-outside-event/50 bg-outside-event/5"
+    : major
+      ? "border-gold bg-gold/10 border-l-4"
+      : "border-border bg-card";
+  const eventBadge = major ? (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-gold-foreground">
+      <Trophy className="size-3.5" aria-hidden="true" /> Major
+    </span>
+  ) : kindLabel ? (
+    <span className={outside
+      ? "inline-flex items-center gap-1.5 rounded-full bg-outside-event/15 px-2.5 py-0.5 text-xs font-semibold text-outside-event"
+      : "rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground"}>
+      {outside ? <Globe2 className="size-3.5" aria-hidden="true" /> : null}{kindLabel}
+    </span>
+  ) : null;
   if (done) {
     const resultsUrl = t.results_url ?? t.bluegolf_url;
     return (
-      <article className="rounded-xl border border-border bg-card px-4 py-3.5 shadow-card">
+      <article className={`rounded-xl border px-4 py-3.5 shadow-card ${cardTone}`}>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
           {t.course ? <CourseLogo course={t.course} className="h-11 w-16 p-1" /> : <span />}
           <div className="min-w-0">
@@ -33,6 +51,7 @@ export function TournamentCard({
               {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug">{t.name}</h3>
+            {eventBadge ? <div className="mt-1.5">{eventBadge}</div> : null}
             {t.format || kindLabel ? (
               <p className="mt-0.5 text-xs text-muted-foreground">{[kindLabel, t.format].filter(Boolean).join(" · ")}</p>
             ) : null}
@@ -59,9 +78,9 @@ export function TournamentCard({
     );
   }
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+    <article className={`overflow-hidden rounded-2xl border shadow-card ${cardTone}`}>
       <div className="grid sm:grid-cols-[7.5rem_minmax(0,1fr)]">
-        <div className="flex items-center gap-3 bg-secondary px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center">
+        <div className={`flex items-center gap-3 px-5 py-3 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : "bg-secondary"}`}>
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             {formatDate(t.event_date, { month: "short" })}
           </span>
@@ -77,9 +96,7 @@ export function TournamentCard({
             <Badge variant={done ? "secondary" : "default"} className={status === "registration_open" ? "bg-gold text-gold-foreground" : ""}>
               {STATUS_LABEL[status]}
             </Badge>
-            {kindLabel ? (
-              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">{kindLabel}</span>
-            ) : null}
+            {eventBadge}
             {t.tentative ? (
               <span className="rounded-full border border-gold/60 bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-foreground/80">Tentative</span>
             ) : null}
