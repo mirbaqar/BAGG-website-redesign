@@ -44,3 +44,25 @@ export function pastTournaments<T extends { event_date: string }>(list: T[], tod
     .filter((t) => t.event_date < today)
     .sort((a, b) => b.event_date.localeCompare(a.event_date));
 }
+
+export interface FlightWinner {
+  flight: string;
+  winner: string;
+  score: string;
+}
+
+/**
+ * Reads the winners text, one line per flight written as "Flight | Winner | Score".
+ * The score is optional, and a line without "|" is shown as the winner alone.
+ */
+export function parseWinners(text: string): FlightWinner[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const parts = line.split("|").map((p) => p.trim());
+      if (parts.length === 1) return { flight: "", winner: parts[0] ?? "", score: "" };
+      return { flight: parts[0] ?? "", winner: parts[1] ?? "", score: parts.slice(2).join(" | ") };
+    });
+}

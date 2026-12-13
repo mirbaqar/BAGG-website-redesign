@@ -41,3 +41,19 @@ describe("next tournament", () => {
     expect(pastTournaments(list, "2027-03-01").map((t) => t.event_date)).toEqual(["2027-02-14", "2026-10-01"]);
   });
 });
+
+describe("flight winners", () => {
+  it("reads one winner per flight with the final score", async () => {
+    const { parseWinners } = await import("@/lib/tournaments");
+    expect(parseWinners("Tiger | Ayaz Khan | 65 (-6)\n\nNicklaus | Abid Akbar | 70 (-1)")).toEqual([
+      { flight: "Tiger", winner: "Ayaz Khan", score: "65 (-6)" },
+      { flight: "Nicklaus", winner: "Abid Akbar", score: "70 (-1)" },
+    ]);
+  });
+
+  it("keeps a plain line as the winner and allows a missing score", async () => {
+    const { parseWinners } = await import("@/lib/tournaments");
+    expect(parseWinners("South Bay")).toEqual([{ flight: "", winner: "South Bay", score: "" }]);
+    expect(parseWinners("Tiger | Ayaz Khan")).toEqual([{ flight: "Tiger", winner: "Ayaz Khan", score: "" }]);
+  });
+});

@@ -60,7 +60,7 @@ const TOURNAMENT_FIELDS: Field[] = [
   { name: "registration_deadline", label: "Register by", type: "date", help: "Registration shows as closed after this day." },
   { name: "bluegolf_url", label: "BlueGolf tournament link", type: "url", help: "Used for the Register, Live scoring and Results buttons." },
   { name: "details", label: "Details for players", type: "textarea" },
-  { name: "winners", label: "Winners (after the event)", type: "textarea" },
+  { name: "winners", label: "Winners (after the event)", type: "textarea", help: "One line per flight: Flight | Winner | Score. Example: Tiger | Ayaz Khan | 65 (-6)" },
   { name: "recap", label: "Recap (after the event)", type: "textarea" },
   { name: "results_url", label: "BlueGolf results link", type: "url", help: "Only needed if it differs from the tournament link." },
   { name: "cover_image", label: "Photo", type: "image" },

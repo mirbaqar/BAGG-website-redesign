@@ -6,6 +6,7 @@ import hero from "@/assets/bagg-group-wide.jpg.asset.json";
 import { AlbumCard } from "@/components/album-card";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
+import { WinnersList } from "@/components/winners-list";
 import { daysBetween, formatDate, todayPacific } from "@/lib/dates";
 import { albumsQuery, honorsQuery, postsQuery, settingsQuery, tournamentsQuery } from "@/lib/queries";
 import { nextTournament, pastTournaments, STATUS_LABEL, tournamentStatus } from "@/lib/tournaments";
@@ -199,12 +200,8 @@ function HomePage() {
               <div className={lastPlayed.cover_image ? "p-6" : "p-6 md:col-span-2"}>
                 <p className="text-sm text-muted-foreground">{formatDate(lastPlayed.event_date)}</p>
                 <h3 className="mt-1 text-2xl font-semibold">{lastPlayed.name}</h3>
-                {lastPlayed.winners ? (
-                  <p className="mt-3 flex gap-2 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
-                    <Trophy className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 whitespace-pre-line">{lastPlayed.winners}</span>
-                  </p>
-                ) : null}
+                {lastPlayed.format ? <p className="mt-1 text-sm text-muted-foreground">{lastPlayed.format}</p> : null}
+                {lastPlayed.winners ? <WinnersList winners={lastPlayed.winners} /> : null}
                 {lastPlayed.recap ? <p className="mt-3 whitespace-pre-line text-foreground/80">{lastPlayed.recap}</p> : null}
                 {(lastPlayed.results_url ?? lastPlayed.bluegolf_url) ? (
                   <Button asChild variant="outline" className="mt-5">

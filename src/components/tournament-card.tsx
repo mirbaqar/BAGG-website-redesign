@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ExternalLink, Images, MapPin, Trophy } from "lucide-react";
+import { CalendarDays, ExternalLink, Images, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { WinnersList } from "@/components/winners-list";
 import { formatDate } from "@/lib/dates";
 import type { Tournament } from "@/lib/queries";
 import { STATUS_LABEL, tournamentStatus } from "@/lib/tournaments";
@@ -37,7 +38,9 @@ export function TournamentCard({
             <Badge variant={done ? "secondary" : "default"} className={status === "registration_open" ? "bg-gold text-gold-foreground" : ""}>
               {STATUS_LABEL[status]}
             </Badge>
-            {t.format ? <span className="text-xs text-muted-foreground">{t.format}</span> : null}
+            {t.format ? (
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground/80">{t.format}</span>
+            ) : null}
           </div>
           <h3 className="mt-2 text-xl font-semibold">{t.name}</h3>
           {t.course || t.city ? (
@@ -53,12 +56,7 @@ export function TournamentCard({
             </p>
           ) : null}
           {t.details ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.details}</p> : null}
-          {done && t.winners ? (
-            <p className="mt-3 flex gap-2 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
-              <Trophy className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 whitespace-pre-line">{t.winners}</span>
-            </p>
-          ) : null}
+          {done && t.winners ? <WinnersList winners={t.winners} /> : null}
           {done && t.recap ? <p className="mt-3 whitespace-pre-line text-sm text-foreground/80">{t.recap}</p> : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {!done && t.bluegolf_url ? (

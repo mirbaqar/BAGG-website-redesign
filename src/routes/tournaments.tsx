@@ -50,6 +50,9 @@ function TournamentsPage() {
   const season = pickSeason(search.season, currentYear);
   const seasonUrl =
     season === currentYear && settings?.bluegolf_schedule_url ? settings.bluegolf_schedule_url : scheduleUrl(season);
+  const seasonResults = past
+    .filter((t) => t.event_date.startsWith(`${season}-`))
+    .sort((a, b) => a.event_date.localeCompare(b.event_date));
   const lastUpdated = tournaments.map((t) => t.updated_at).sort().at(-1);
 
   return (
@@ -79,7 +82,7 @@ function TournamentsPage() {
         </section>
 
         <section id="season-schedule" className="scroll-mt-24">
-          <h2 className="text-2xl font-semibold">Season schedule</h2>
+          <h2 className="text-2xl font-semibold">Season schedule & results</h2>
           <div role="group" aria-label="Season" className="mt-4 flex flex-wrap gap-2">
             {seasons.map((year) => (
               <Link
@@ -99,6 +102,13 @@ function TournamentsPage() {
               </Link>
             ))}
           </div>
+          {seasonResults.length > 0 ? (
+            <div className="mt-4 space-y-4">
+              {seasonResults.map((t) => (
+                <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
+              ))}
+            </div>
+          ) : null}
           <div className="mt-4">
             <BlueGolfEmbed
               key={season}
@@ -114,16 +124,6 @@ function TournamentsPage() {
           </div>
         </section>
 
-        {past.length > 0 ? (
-          <section>
-            <h2 className="text-2xl font-semibold">Results & recaps</h2>
-            <div className="mt-4 space-y-4">
-              {past.map((t) => (
-                <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
-              ))}
-            </div>
-          </section>
-        ) : null}
       </div>
     </div>
   );
