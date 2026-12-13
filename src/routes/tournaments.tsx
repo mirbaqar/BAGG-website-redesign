@@ -8,7 +8,6 @@ import { TournamentCard } from "@/components/tournament-card";
 import { scheduleSeasons, scheduleUrl } from "@/lib/bluegolf";
 import { formatDate, todayPacific } from "@/lib/dates";
 import { albumsQuery, settingsQuery, tournamentsQuery } from "@/lib/queries";
-import { pastTournaments } from "@/lib/tournaments";
 
 export const Route = createFileRoute("/tournaments")({
   validateSearch: (search: Record<string, unknown>): { season?: number } => {
@@ -42,20 +41,19 @@ function TournamentsPage() {
   const { data: albums } = useSuspenseQuery(albumsQuery);
   const { season: requested } = Route.useSearch();
   const today = todayPacific();
-  const upcoming = tournaments.filter((t) => t.event_date >= today);
-  const past = pastTournaments(tournaments, today);
   const albumFor = (id: string) => albums.find((a) => a.tournament_id === id)?.id;
   const currentYear = Number(today.slice(0, 4));
-  const seasons = scheduleSeasons(currentYear);
+  const yearOf = (date: string) => Number(date.slice(0, 4));
+  const seasons = scheduleSeasons(currentYear, tournaments.map((t) => yearOf(t.event_date)));
   const seasonUrl = settings?.bluegolf_schedule_url || scheduleUrl(currentYear);
-  // Results of the current year; early in a new year, the latest season that has results.
-  const defaultSeason = past.some((t) => t.event_date.startsWith(`${currentYear}-`))
-    ? currentYear
-    : Number(past[0]?.event_date.slice(0, 4) ?? currentYear);
-  const season = seasons.find((year) => year === requested) ?? defaultSeason;
-  const seasonResults = past
-    .filter((t) => t.event_date.startsWith(`${season}-`))
-    .sort((a, b) => a.event_date.localeCompare(b.event_date));
+  // The season of the next entry on the calendar; with nothing ahead, the latest season with results.
+  const byDate = [...tournaments].sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const nextUp = byDate.find((t) => t.event_date >= today);
+  const defaultSeason = nextUp ? yearOf(nextUp.event_date) : yearOf(byDate.at(-1)?.event_date ?? String(currentYear));
+  const season = seasons.find((year) => year === requested) ?? seasons.find((year) => year === defaultSeason) ?? currentYear;
+  const seasonEvents = byDate.filter((t) => yearOf(t.event_date) === season);
+  const upcomingSeason = seasonEvents.some((t) => t.event_date >= today);
+  const tentativeSeason = seasonEvents.some((t) => t.tentative && t.event_date >= today);
   const lastUpdated = tournaments.map((t) => t.updated_at).sort().at(-1);
 
   return (
@@ -64,26 +62,6 @@ function TournamentsPage() {
         Register, follow live scoring and see results. Registration and scoring run on BlueGolf.
       </PageIntro>
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-10">
-        <section>
-          <h2 className="text-2xl font-semibold">Coming up</h2>
-          {upcoming.length > 0 ? (
-            <div className="mt-4 space-y-4">
-              {upcoming.map((t) => (
-                <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 rounded-2xl border border-dashed border-border bg-card p-6 text-muted-foreground">
-              Next season's schedule is coming soon. Dates will appear here as soon as they are announced.
-            </p>
-          )}
-          {lastUpdated ? (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Schedule last updated {formatDate(lastUpdated, { month: "long", day: "numeric", year: "numeric" })}
-            </p>
-          ) : null}
-        </section>
-
         <section id="season-schedule" className="scroll-mt-24">
           <h2 className="text-2xl font-semibold">Season schedule & results</h2>
           <nav aria-label="Tournament season" className="mt-4 flex flex-wrap gap-2">
@@ -110,17 +88,29 @@ function TournamentsPage() {
               );
             })}
           </nav>
-          {seasonResults.length > 0 ? (
-            <div className="mt-4 space-y-2.5">
-              {seasonResults.map((t) => (
+          {tentativeSeason ? (
+            <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-foreground/85">
+              The {season} calendar is tentative: dates, courses and tee times may still change. A Register
+              button appears on each tournament as soon as its registration opens on BlueGolf.
+            </p>
+          ) : null}
+          {seasonEvents.length > 0 ? (
+            <div className={upcomingSeason ? "mt-4 space-y-4" : "mt-4 space-y-2.5"}>
+              {seasonEvents.map((t) => (
                 <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
               ))}
             </div>
           ) : (
             <p className="mt-4 rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
-              No {season} results have been copied here yet. The full season is on BlueGolf.
+              Nothing is on the {season} calendar yet. Dates will appear here as soon as they are announced.
             </p>
           )}
+          {lastUpdated ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Schedule last updated {formatDate(lastUpdated, { month: "long", day: "numeric", year: "numeric" })}
+            </p>
+          ) : null}
+          {season <= currentYear ? (
           <div className="mt-4">
             <BlueGolfEmbed
               url={season === currentYear ? seasonUrl : scheduleUrl(season)}
@@ -130,6 +120,7 @@ function TournamentsPage() {
               description="Registration, pairings, tee sheets and live scorecards."
             />
           </div>
+          ) : null}
         </section>
 
       </div>

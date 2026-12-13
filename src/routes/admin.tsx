@@ -58,11 +58,13 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 const TOURNAMENT_FIELDS: Field[] = [
   { name: "name", label: "Tournament name", type: "text", required: true },
   { name: "event_date", label: "Date", type: "date", required: true },
-  { name: "course", label: "Course", type: "text" },
+  { name: "kind", label: "Type of entry", type: "select", required: true, options: [{ value: "tournament", label: "BAGG tournament" }, { value: "club_event", label: "Club event (awards night, party)" }, { value: "outside_event", label: "Non-BAGG event (shown for planning)" }], help: "Only BAGG tournaments are featured as the next tournament on the home page." },
+  { name: "tentative", label: "Tentative (date or venue not final)", type: "checkbox" },
+  { name: "course", label: "Course", type: "text", help: "A course logo shows automatically for courses we have one for." },
   { name: "city", label: "City", type: "text" },
   { name: "format", label: "Format", type: "text", placeholder: "Stroke play, Stableford, two-man scramble…" },
   { name: "registration_deadline", label: "Register by", type: "date", help: "Registration shows as closed after this day." },
-  { name: "bluegolf_url", label: "BlueGolf tournament link", type: "url", help: "Used for the Register, Live scoring and Results buttons." },
+  { name: "bluegolf_url", label: "BlueGolf tournament link", type: "url", help: "Paste the link when registration opens on BlueGolf: the Register button then appears on the home page and the schedule. Also used for Live scoring and Results." },
   { name: "details", label: "Details for players", type: "textarea" },
   { name: "winners", label: "Winners (after the event)", type: "textarea", help: "One line per flight: Flight | Winner | Score. Example: Tiger | Ayaz Khan | -6 (65)" },
   { name: "recap", label: "Recap (after the event)", type: "textarea" },
@@ -189,6 +191,7 @@ function AdminPage() {
             singular="tournament"
             intro="Add each tournament once. It moves from “Coming up” to “Results” on its own after the day of play."
             fields={TOURNAMENT_FIELDS}
+            defaults={{ kind: "tournament", tentative: false }}
             orderBy="event_date"
             ascending={false}
             titleOf={(r) => str(r["name"])}

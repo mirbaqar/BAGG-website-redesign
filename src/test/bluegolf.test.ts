@@ -17,6 +17,10 @@ describe("BlueGolf season schedule", () => {
     expect(scheduleSeasons(2027)).toEqual([2027, 2026]);
   });
 
+  it("adds a later year once it has calendar entries", () => {
+    expect(scheduleSeasons(2026, [2027, 2027, 2026, 2025])).toEqual([2027, 2026, 2025]);
+  });
+
   it("skips a previous year BlueGolf has no page for", () => {
     expect(scheduleSeasons(2024)).toEqual([2024]);
   });

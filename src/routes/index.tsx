@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy } from "lucide-react";
 
 import hero from "@/assets/bagg-group-wide.jpg.asset.json";
+import { CourseLogo } from "@/components/course-logo";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
 import { daysBetween, formatDate, todayPacific } from "@/lib/dates";
@@ -109,11 +110,14 @@ function HomePage() {
           {next ? (
             <div className="mt-3 grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <div className="min-w-0">
-                <h2 className="text-2xl font-semibold sm:text-4xl">{next.name}</h2>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex">
+                  {next.course ? <CourseLogo course={next.course} className="order-last h-16 w-24 sm:order-first" /> : null}
+                  <h2 className="min-w-0 text-2xl font-semibold sm:text-4xl">{next.name}</h2>
+                </div>
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:text-base">
                   <span className="flex items-center gap-1.5">
                     <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-                    {formatDate(next.event_date, { weekday: "long", month: "long", day: "numeric" })}
+                    {formatDate(next.event_date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                   </span>
                   {next.course || next.city ? (
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -126,6 +130,9 @@ function HomePage() {
                   <span className="rounded-full bg-secondary px-3 py-1 font-medium text-secondary-foreground">
                     {STATUS_LABEL[tournamentStatus(next, today)]}
                   </span>
+                  {next.tentative ? (
+                    <span className="rounded-full border border-gold/60 bg-gold/10 px-3 py-1 font-medium">Tentative</span>
+                  ) : null}
                   {next.event_date > today ? (
                     <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
                       {daysBetween(today, next.event_date)} days to go
@@ -153,7 +160,12 @@ function HomePage() {
                       <ExternalLink aria-hidden="true" />
                     </a>
                   </Button>
-                ) : null}
+                ) : (
+                  <div data-testid="registration-slot" className="rounded-md border border-dashed border-border px-4 py-3 text-sm sm:max-w-64 sm:text-right">
+                    <p className="font-semibold">Registration not open yet</p>
+                    <p className="text-muted-foreground">The BlueGolf registration link will appear here when it opens.</p>
+                  </div>
+                )}
                 <Button asChild variant="outline" size="lg">
                   <Link to="/tournaments">Full schedule</Link>
                 </Button>

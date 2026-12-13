@@ -26,6 +26,18 @@ describe("tournament status", () => {
   });
 });
 
+describe("next tournament among other calendar entries", () => {
+  it("skips club events and non-BAGG events", () => {
+    const calendar = [
+      { event_date: "2027-08-14", kind: "outside_event" },
+      { event_date: "2027-09-25", kind: "tournament" },
+      { event_date: "2027-12-04", kind: "club_event" },
+    ];
+    expect(nextTournament(calendar, "2027-08-02")).toEqual({ event_date: "2027-09-25", kind: "tournament" });
+    expect(nextTournament(calendar, "2027-10-01")).toBeNull();
+  });
+});
+
 describe("next tournament", () => {
   const list = [{ event_date: "2027-05-01" }, { event_date: "2026-10-01" }, { event_date: "2027-02-14" }];
 

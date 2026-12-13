@@ -344,10 +344,12 @@ export type Database = {
           event_date: string
           format: string
           id: string
+          kind: string
           name: string
           recap: string
           registration_deadline: string | null
           results_url: string | null
+          tentative: boolean
           updated_at: string
           winners: string
         }
@@ -362,10 +364,12 @@ export type Database = {
           event_date: string
           format?: string
           id?: string
+          kind?: string
           name: string
           recap?: string
           registration_deadline?: string | null
           results_url?: string | null
+          tentative?: boolean
           updated_at?: string
           winners?: string
         }
@@ -379,10 +383,12 @@ export type Database = {
           event_date?: string
           format?: string
           id?: string
+          kind?: string
           name?: string
           recap?: string
           registration_deadline?: string | null
           results_url?: string | null
+          tentative?: boolean
           updated_at?: string
           winners?: string
         }

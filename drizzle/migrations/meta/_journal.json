@@ -64,6 +64,13 @@
       "when": 1797174182353,
       "tag": "0008_load_guidelines",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797181741603,
+      "tag": "0009_tournament_kind_and_tentative",
+      "breakpoints": true
     }
   ]
 }

@@ -15,3 +15,6 @@
 - [x] Members page: searchable roster with index, tournament history and performance; contact details and Handicap ID for signed-in members only.
 
 - [x] Club Guidelines: replace Club News with a searchable handbook and bylaws page; announcements stay on the home page; guidelines readable by everyone.
+
+- [x] 2027 tentative calendar (no costs), course logos, both Tour Championship options, awards/Azadi/CC Cup labelled, registration link spot on Home.
+- [ ] Waiting on the club: Del Monte logo (its site blocks downloads), BlueGolf registration links per tournament, final Tour Championship date.

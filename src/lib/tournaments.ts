@@ -31,9 +31,17 @@ export const STATUS_LABEL: Record<TournamentStatus, string> = {
   upcoming: "Coming up",
 };
 
-/** The soonest tournament that is today or later. */
-export function nextTournament<T extends { event_date: string }>(list: T[], today: string): T | null {
-  const upcoming = list.filter((t) => t.event_date >= today);
+export type EventKind = "tournament" | "club_event" | "outside_event";
+
+/** Label for calendar entries that are not BAGG tournaments; tournaments carry none. */
+export const KIND_LABEL: Record<string, string> = {
+  club_event: "Club event",
+  outside_event: "Non-BAGG event",
+};
+
+/** The soonest BAGG tournament that is today or later; club and non-BAGG events are skipped. */
+export function nextTournament<T extends { event_date: string; kind?: string }>(list: T[], today: string): T | null {
+  const upcoming = list.filter((t) => t.event_date >= today && (t.kind ?? "tournament") === "tournament");
   upcoming.sort((a, b) => a.event_date.localeCompare(b.event_date));
   return upcoming[0] ?? null;
 }
