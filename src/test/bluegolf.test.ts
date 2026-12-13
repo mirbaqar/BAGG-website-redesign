@@ -12,7 +12,12 @@ describe("BlueGolf season schedule", () => {
     );
   });
 
-  it("offers the current year first, then previous years, skipping years BlueGolf has no page for", () => {
-    expect(scheduleSeasons(2026)).toEqual([2026, 2025, 2024, 2022, 2021]);
+  it("offers only the current year and the year before it", () => {
+    expect(scheduleSeasons(2026)).toEqual([2026, 2025]);
+    expect(scheduleSeasons(2027)).toEqual([2027, 2026]);
+  });
+
+  it("skips a previous year BlueGolf has no page for", () => {
+    expect(scheduleSeasons(2024)).toEqual([2024]);
   });
 });
