@@ -16,8 +16,3 @@ export function scheduleUrl(year: number): string {
   const yy = String(year % 100).padStart(2, "0");
   return `https://ncgaclub.bluegolf.com/bluegolfw/ncgaclubbayareaggroup${yy}/schedule/index.htm`;
 }
-
-/** The season to show: the requested one when BlueGolf has it, otherwise the current year. */
-export function pickSeason(requested: number | undefined, currentYear: number): number {
-  return requested !== undefined && scheduleSeasons(currentYear).includes(requested) ? requested : currentYear;
-}
