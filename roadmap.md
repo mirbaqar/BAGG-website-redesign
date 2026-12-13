@@ -30,3 +30,6 @@
 - [ ] Waiting on a verified sending domain: deliver membership requests specifically to mirbaqar@gmail.com rather than the project owner’s Lovable sign-in address.
 
 - [x] Match original BAGG membership questions and required fields; preserved earlier requests and verified full submission, private storage, owner notification, and desktop/phone form.
+
+- [x] Past Tournaments & Winners page (2006–2021 from the old site), searchable, linked from Tournaments, editable under Manage site.
+- [ ] Waiting on the club: results for 2022–2024 and the rest of 2021 (not on the old site); confirm the 2019–2021 courses, which were read from the logos on the old winner cards.

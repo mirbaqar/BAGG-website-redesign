@@ -36,6 +36,17 @@ describe("Public access boundaries", () => {
     expect(write.status).toBe(401);
   });
 
+  it("lets visitors read past results but not change them", async () => {
+    const read = await fetch(`${base}/rest/v1/past_results?select=name&limit=1`, { headers });
+    expect(read.status).toBe(200);
+    expect((await read.json() as unknown[]).length).toBe(1);
+    const write = await fetch(`${base}/rest/v1/past_results`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ season: 1999, name: "Denied" }),
+    });
+    expect(write.status).toBe(401);
+  });
+
   it("hides member contact details from visitors", async () => {
     const response = await fetch(`${base}/rest/v1/members?select=email,mobile,handicap_id`, { headers });
     expect(response.status).toBe(401);

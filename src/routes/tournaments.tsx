@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, History } from "lucide-react";
 
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
 import { RouteError, RouteNotFound } from "@/components/route-states";
@@ -64,7 +65,8 @@ function TournamentsPage() {
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-10">
         <section id="season-schedule" className="scroll-mt-24">
           <h2 className="text-2xl font-semibold">Season schedule & results</h2>
-          <nav aria-label="Tournament season" className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <nav aria-label="Tournament season" className="flex flex-wrap gap-2">
             {seasons.map((year) => {
               const active = year === season;
               return (
@@ -88,6 +90,14 @@ function TournamentsPage() {
               );
             })}
           </nav>
+            <Link
+              to="/past-tournaments"
+              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-4 py-2 text-sm font-medium text-primary hover:bg-muted"
+            >
+              <History className="size-4" aria-hidden="true" />
+              Past Tournaments & Winners
+            </Link>
+          </div>
           {tentativeSeason ? (
             <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-foreground/85">
               The {season} calendar is tentative: dates, courses and tee times may still change. A Register
@@ -121,6 +131,22 @@ function TournamentsPage() {
             />
           </div>
           ) : null}
+        </section>
+
+        <section aria-labelledby="past-winners-link">
+          <Link
+            to="/past-tournaments"
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-colors hover:border-primary hover:bg-secondary"
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/25 text-gold-foreground">
+              <History className="size-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span id="past-winners-link" className="block font-display text-lg font-semibold">Past Tournaments & Winners</span>
+              <span className="block text-sm text-muted-foreground">Winners, courses and season awards from earlier BAGG seasons, back to 2006.</span>
+            </span>
+            <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          </Link>
         </section>
 
       </div>

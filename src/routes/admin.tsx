@@ -19,6 +19,7 @@ import { membershipQuestions } from "@/lib/membership";
 
 const TABS = [
   { id: "tournaments", label: "Tournaments" },
+  { id: "history", label: "Past winners" },
   { id: "news", label: "Announcements" },
   { id: "guidelines", label: "Guidelines" },
   { id: "photos", label: "Memories" },
@@ -97,6 +98,19 @@ const HONOR_FIELDS: Field[] = [
   { name: "award", label: "Award", type: "text", required: true, placeholder: "Player of the Year" },
   { name: "winner_name", label: "Winner", type: "text", required: true },
   { name: "photo", label: "Photo", type: "image" },
+  { name: "sort_order", label: "Order within the season", type: "number" },
+];
+
+const PAST_RESULT_FIELDS: Field[] = [
+  { name: "season", label: "Season (year)", type: "number", required: true },
+  { name: "category", label: "Type of entry", type: "select", required: true, options: [{ value: "tournament", label: "Tournament" }, { value: "award", label: "Season award (Player of the Year, Most Improved…)" }] },
+  { name: "name", label: "Tournament or award", type: "text", required: true },
+  { name: "winner", label: "Winner", type: "text", help: "Leave empty when the winner was not recorded." },
+  { name: "major", label: "Major", type: "checkbox" },
+  { name: "date_label", label: "Date", type: "text", placeholder: "Mar 17" },
+  { name: "course", label: "Course", type: "text" },
+  { name: "format", label: "Format", type: "text" },
+  { name: "note", label: "Note", type: "text", placeholder: "Cancelled, qualifier, fee…" },
   { name: "sort_order", label: "Order within the season", type: "number" },
 ];
 
@@ -198,6 +212,19 @@ function AdminPage() {
             ascending={false}
             titleOf={(r) => str(r["name"])}
             subtitleOf={(r) => [formatDate(str(r["event_date"])), str(r["course"])].filter(Boolean).join(" · ")}
+          />
+        ) : null}
+        {active === "history" ? (
+          <ResourceManager
+            table="past_results"
+            singular="past result"
+            intro="Winners from earlier seasons shown on the Past Tournaments & Winners page. Seasons from 2025 on come from the Tournaments tab instead."
+            fields={PAST_RESULT_FIELDS}
+            orderBy="season"
+            ascending={false}
+            defaults={{ category: "tournament", major: false, sort_order: 0 }}
+            titleOf={(r) => str(r["name"])}
+            subtitleOf={(r) => [String(r["season"]), str(r["winner"]) || "Winner not recorded"].join(" · ")}
           />
         ) : null}
         {active === "news" ? (

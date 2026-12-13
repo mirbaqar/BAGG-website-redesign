@@ -17,6 +17,7 @@ import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as PastTournamentsRouteImport } from './routes/past-tournaments'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StandingsRouteImport } from './routes/standings'
 import { Route as TournamentsRouteImport } from './routes/tournaments'
@@ -63,6 +64,11 @@ const NewsRoute = NewsRouteImport.update({
   path: '/news',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PastTournamentsRoute = PastTournamentsRouteImport.update({
+  id: '/past-tournaments',
+  path: '/past-tournaments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/members': typeof MembersRoute
   '/news': typeof NewsRoute
+  '/past-tournaments': typeof PastTournamentsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/standings': typeof StandingsRoute
   '/tournaments': typeof TournamentsRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/members': typeof MembersRoute
   '/news': typeof NewsRoute
+  '/past-tournaments': typeof PastTournamentsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/standings': typeof StandingsRoute
   '/tournaments': typeof TournamentsRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/members': typeof MembersRoute
   '/news': typeof NewsRoute
+  '/past-tournaments': typeof PastTournamentsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/standings': typeof StandingsRoute
   '/tournaments': typeof TournamentsRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/members'
     | '/news'
+    | '/past-tournaments'
     | '/reset-password'
     | '/standings'
     | '/tournaments'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/members'
     | '/news'
+    | '/past-tournaments'
     | '/reset-password'
     | '/standings'
     | '/tournaments'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/members'
     | '/news'
+    | '/past-tournaments'
     | '/reset-password'
     | '/standings'
     | '/tournaments'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   MembersRoute: typeof MembersRoute
   NewsRoute: typeof NewsRoute
+  PastTournamentsRoute: typeof PastTournamentsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   StandingsRoute: typeof StandingsRoute
   TournamentsRoute: typeof TournamentsRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/past-tournaments': {
+      id: '/past-tournaments'
+      path: '/past-tournaments'
+      fullPath: '/past-tournaments'
+      preLoaderRoute: typeof PastTournamentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   MembersRoute: MembersRoute,
   NewsRoute: NewsRoute,
+  PastTournamentsRoute: PastTournamentsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   StandingsRoute: StandingsRoute,
   TournamentsRoute: TournamentsRoute,

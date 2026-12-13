@@ -289,6 +289,55 @@ export type Database = {
         }
         Relationships: []
       }
+      past_results: {
+        Row: {
+          category: string
+          course: string
+          created_at: string
+          date_label: string
+          format: string
+          id: string
+          major: boolean
+          name: string
+          note: string
+          season: number
+          sort_order: number
+          updated_at: string
+          winner: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          course?: string
+          created_at?: string
+          date_label?: string
+          format?: string
+          id?: string
+          major?: boolean
+          name: string
+          note?: string
+          season: number
+          sort_order?: number
+          updated_at?: string
+          winner?: string
+        }
+        Update: {
+          category?: string
+          course?: string
+          created_at?: string
+          date_label?: string
+          format?: string
+          id?: string
+          major?: boolean
+          name?: string
+          note?: string
+          season?: number
+          sort_order?: number
+          updated_at?: string
+          winner?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           body: string

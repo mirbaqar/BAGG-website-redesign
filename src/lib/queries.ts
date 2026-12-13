@@ -8,6 +8,7 @@ import { resolveMedia } from "./media";
 export type Tournament = Tables<"tournaments">;
 export type Post = Tables<"posts">;
 export type Guideline = Tables<"guidelines">;
+export type PastResultRow = Tables<"past_results">;
 export type Album = Tables<"albums">;
 export type MediaItem = Tables<"media_items">;
 export type Honor = Pick<Tables<"honors">, "id" | "season" | "award" | "winner_name" | "photo" | "sort_order">;
@@ -94,6 +95,17 @@ export const guidelinesQuery = queryOptions({
   staleTime,
   queryFn: async (): Promise<Guideline[]> => {
     const { data, error } = await supabase.from("guidelines").select("*").order("document", { ascending: false }).order("sort_order");
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
+/** Winners and venues copied from the old BAGG site, newest season first. */
+export const pastResultsQuery = queryOptions({
+  queryKey: ["past_results"],
+  staleTime,
+  queryFn: async (): Promise<PastResultRow[]> => {
+    const { data, error } = await supabase.from("past_results").select("*").order("season", { ascending: false }).order("sort_order");
     if (error) throw new Error(error.message);
     return data;
   },
