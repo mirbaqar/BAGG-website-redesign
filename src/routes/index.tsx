@@ -1,15 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy } from "lucide-react";
+import { BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy } from "lucide-react";
 
 import hero from "@/assets/bagg-group-wide.jpg.asset.json";
-import { AlbumCard } from "@/components/album-card";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
-import { WinnersList } from "@/components/winners-list";
 import { daysBetween, formatDate, todayPacific } from "@/lib/dates";
-import { albumsQuery, honorsQuery, postsQuery, settingsQuery, tournamentsQuery } from "@/lib/queries";
-import { nextTournament, pastTournaments, STATUS_LABEL, tournamentStatus } from "@/lib/tournaments";
+import { postsQuery, settingsQuery, tournamentsQuery } from "@/lib/queries";
+import { nextTournament, STATUS_LABEL, tournamentStatus } from "@/lib/tournaments";
 
 export const Route = createFileRoute("/")({
   loader: ({ context: { queryClient } }) =>
@@ -17,8 +15,6 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(settingsQuery),
       queryClient.ensureQueryData(tournamentsQuery),
       queryClient.ensureQueryData(postsQuery),
-      queryClient.ensureQueryData(albumsQuery),
-      queryClient.ensureQueryData(honorsQuery),
     ]),
   head: () => ({
     meta: [
@@ -46,14 +42,9 @@ function HomePage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const { data: tournaments } = useSuspenseQuery(tournamentsQuery);
   const { data: posts } = useSuspenseQuery(postsQuery);
-  const { data: albums } = useSuspenseQuery(albumsQuery);
-  const { data: honors } = useSuspenseQuery(honorsQuery);
 
   const today = todayPacific();
   const next = nextTournament(tournaments, today);
-  const lastPlayed = pastTournaments(tournaments, today)[0] ?? null;
-  const latestSeason = honors[0]?.season;
-  const seasonHonors = honors.filter((h) => h.season === latestSeason);
 
   const shortcuts = [
     { to: "/tournaments", label: "Full schedule", note: "Dates, courses, registration", icon: CalendarDays },
@@ -91,7 +82,27 @@ function HomePage() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4">
-        <section aria-labelledby="next-up" className="relative z-10 -mt-6 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8">
+        <section aria-labelledby="announcements" className="relative z-10 -mt-6 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8">
+          <h2 id="announcements" className="text-2xl font-semibold sm:text-3xl">Announcements</h2>
+          {posts.length > 0 ? (
+            <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
+              {posts.slice(0, 5).map((post) => (
+                <li key={post.id} className="p-5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    {formatDate(post.published_on, { month: "long", day: "numeric", year: "numeric" })}
+                    {post.pinned ? " · Pinned" : ""}
+                  </p>
+                  <h3 className="mt-1 text-lg font-semibold">{post.title}</h3>
+                  <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-foreground/80">{post.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-muted-foreground">No announcements yet.</p>
+          )}
+        </section>
+
+        <section aria-labelledby="next-up" className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8">
           <p id="next-up" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Next tournament
           </p>
@@ -177,90 +188,6 @@ function HomePage() {
           ))}
         </nav>
 
-        <section className="mt-16">
-          <SectionHeading title="Photos & videos" to="/gallery" linkLabel="All albums" />
-          {albums.length > 0 ? (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {albums.slice(0, 3).map((album) => (
-                <AlbumCard key={album.id} album={album} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-muted-foreground">Albums from tournaments and club events will appear here.</p>
-          )}
-        </section>
-
-        {lastPlayed ? (
-          <section className="mt-16">
-            <SectionHeading title="Latest tournament" to="/tournaments" linkLabel="All results" />
-            <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-card shadow-card md:grid md:grid-cols-2">
-              {lastPlayed.cover_image ? (
-                <img src={lastPlayed.cover_image} alt="" loading="lazy" className="aspect-[4/3] size-full object-cover" />
-              ) : null}
-              <div className={lastPlayed.cover_image ? "p-6" : "p-6 md:col-span-2"}>
-                <p className="text-sm text-muted-foreground">{formatDate(lastPlayed.event_date)}</p>
-                <h3 className="mt-1 text-2xl font-semibold">{lastPlayed.name}</h3>
-                {lastPlayed.format ? <p className="mt-1 text-sm text-muted-foreground">{lastPlayed.format}</p> : null}
-                {lastPlayed.winners ? <WinnersList winners={lastPlayed.winners} /> : null}
-                {lastPlayed.recap ? <p className="mt-3 whitespace-pre-line text-foreground/80">{lastPlayed.recap}</p> : null}
-                {(lastPlayed.results_url ?? lastPlayed.bluegolf_url) ? (
-                  <Button asChild variant="outline" className="mt-5">
-                    <a href={lastPlayed.results_url ?? lastPlayed.bluegolf_url ?? ""} target="_blank" rel="noreferrer">
-                      Full results on BlueGolf
-                      <ExternalLink aria-hidden="true" />
-                    </a>
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <section>
-            <h2 className="text-2xl font-semibold sm:text-3xl">Announcements</h2>
-            {posts.length > 0 ? (
-              <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
-                {posts.slice(0, 5).map((post) => (
-                  <li key={post.id} className="p-5">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      {formatDate(post.published_on, { month: "long", day: "numeric", year: "numeric" })}
-                      {post.pinned ? " · Pinned" : ""}
-                    </p>
-                    <h3 className="mt-1 text-lg font-semibold">{post.title}</h3>
-                    <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-foreground/80">{post.body}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-muted-foreground">No announcements yet.</p>
-            )}
-          </section>
-
-          {seasonHonors.length > 0 ? (
-            <section>
-              <h2 className="text-2xl font-semibold sm:text-3xl">{latestSeason} season honors</h2>
-              <ul className="mt-5 space-y-3">
-                {seasonHonors.map((h) => (
-                  <li key={h.id} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
-                    {h.photo ? (
-                      <img src={h.photo} alt="" loading="lazy" className="size-16 shrink-0 rounded-full object-cover object-top ring-2 ring-gold" />
-                    ) : (
-                      <span className="grid size-16 shrink-0 place-items-center rounded-full bg-secondary">
-                        <Trophy className="size-6 text-primary" aria-hidden="true" />
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{h.award}</p>
-                      <p className="truncate font-display text-xl font-semibold">{h.winner_name}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-
         <section className="mt-16 rounded-2xl bg-secondary p-6 sm:p-10">
           <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0">
@@ -289,14 +216,3 @@ function HomePage() {
   );
 }
 
-function SectionHeading({ title, to, linkLabel }: { title: string; to: "/gallery" | "/tournaments"; linkLabel: string }) {
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
-      <h2 className="truncate text-2xl font-semibold sm:text-3xl">{title}</h2>
-      <Link to={to} className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
-        {linkLabel}
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Link>
-    </div>
-  );
-}
