@@ -21,9 +21,25 @@ export const standingsQuery = queryOptions({
   queryKey: ["poy_standings"],
   staleTime,
   queryFn: async (): Promise<Tables<"poy_standings">[]> => {
-    const { data, error } = await supabase.from("poy_standings").select("*").order("season", { ascending: false }).order("rank");
+    const { data, error } = await supabase.from("public_poy_standings").select("*").order("season", { ascending: false }).order("rank");
     if (error) throw new Error(error.message);
-    return data;
+    return data.flatMap((row) =>
+      row.id !== null && row.season !== null && row.player_key !== null && row.player_name !== null && row.rank !== null &&
+      row.events_played !== null && row.points !== null && row.results !== null && row.details_available !== null && row.refreshed_on !== null
+        ? [{
+            id: row.id,
+            season: row.season,
+            player_key: row.player_key,
+            player_name: row.player_name,
+            rank: row.rank,
+            events_played: row.events_played,
+            points: row.points,
+            results: row.results,
+            details_available: row.details_available,
+            refreshed_on: row.refreshed_on,
+          }]
+        : [],
+    );
   },
 });
 

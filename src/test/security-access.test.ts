@@ -10,8 +10,13 @@ describe("Public access boundaries", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([]);
   });
-  it("keeps standings readable for visitors", async () => {
+  it("denies visitors direct access to standings records", async () => {
     const response = await fetch(`${base}/rest/v1/poy_standings?select=player_name,points&limit=1`, { headers });
+    expect(response.status).toBe(401);
+  });
+
+  it("keeps public standings readable through the explicit projection", async () => {
+    const response = await fetch(`${base}/rest/v1/public_poy_standings?select=player_name,points&limit=1`, { headers });
     expect(response.status).toBe(200);
     const rows = await response.json() as Record<string, unknown>[];
     expect(rows.length).toBe(1);

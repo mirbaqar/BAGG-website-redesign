@@ -584,6 +584,46 @@ export type Database = {
         }
         Relationships: []
       }
+      public_poy_standings: {
+        Row: {
+          details_available: boolean | null
+          events_played: number | null
+          id: string | null
+          player_key: string | null
+          player_name: string | null
+          points: number | null
+          rank: number | null
+          refreshed_on: string | null
+          results: string | null
+          season: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          details_available?: boolean | null
+          events_played?: number | null
+          id?: string | null
+          player_key?: string | null
+          player_name?: string | null
+          points?: number | null
+          rank?: number | null
+          refreshed_on?: string | null
+          results?: string | null
+          season?: number | null
+        }
+        Update: {
+          details_available?: boolean | null
+          events_played?: number | null
+          id?: string | null
+          player_key?: string | null
+          player_name?: string | null
+          points?: number | null
+          rank?: number | null
+          refreshed_on?: string | null
+          results?: string | null
+          season?: number | null
+        }
+        Relationships: []
+      }
       public_site_settings: {
         Row: {
           announcement: string | null
