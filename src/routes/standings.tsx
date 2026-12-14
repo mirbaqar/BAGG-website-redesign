@@ -1,12 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trophy } from "lucide-react";
 
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { PageIntro } from "@/components/site-chrome";
 import { StandingsList } from "@/components/standings-list";
-import { honorsQuery, settingsQuery, standingsQuery } from "@/lib/queries";
+import { settingsQuery, standingsQuery } from "@/lib/queries";
 import { seasonRanks } from "@/lib/standings";
 
 export const Route = createFileRoute("/standings")({
@@ -15,13 +14,13 @@ export const Route = createFileRoute("/standings")({
     return Number.isInteger(season) && season > 2000 ? { season } : {};
   },
   loader: ({ context: { queryClient } }) =>
-    Promise.all([queryClient.ensureQueryData(settingsQuery), queryClient.ensureQueryData(honorsQuery), queryClient.ensureQueryData(standingsQuery)]),
+    Promise.all([queryClient.ensureQueryData(settingsQuery), queryClient.ensureQueryData(standingsQuery)]),
   head: () => ({
     meta: [
       { title: "Player of the Year standings | BAGG" },
       { name: "description", content: "BAGG Player of the Year points, wins, top-ten finishes and tournament outcomes copied from BlueGolf." },
       { property: "og:title", content: "Player of the Year standings | BAGG" },
-      { property: "og:description", content: "Player of the Year points, wins and top-ten finishes from BlueGolf, plus BAGG season honors." },
+      { property: "og:description", content: "Player of the Year points, wins, top-ten finishes and tournament outcomes from BlueGolf." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/standings")({
 
 function StandingsPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
-  const { data: honors } = useSuspenseQuery(honorsQuery);
   const { data: standings } = useSuspenseQuery(standingsQuery);
   const { season: requested } = Route.useSearch();
   const standingsSeasons = [...new Set(standings.map((player) => player.season))];
@@ -42,7 +40,6 @@ function StandingsPage() {
   const previousSeason = (standingsSeason ?? 0) - 1;
   const previousRanks = seasonRanks(standings, previousSeason);
   const refreshedOn = players.map((player) => player.refreshed_on).sort()[0];
-  const seasons = [...new Set(honors.map((h) => h.season))];
 
   return (
     <div>
@@ -96,37 +93,6 @@ function StandingsPage() {
           </p>
         )}
 
-        {seasons.length > 0 ? (
-          <section>
-            <h2 className="text-2xl font-semibold">Season honors</h2>
-            <div className="mt-4 space-y-8">
-              {seasons.map((season) => (
-                <div key={season}>
-                  <h3 className="text-lg font-semibold text-muted-foreground">{season}</h3>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {honors
-                      .filter((h) => h.season === season)
-                      .map((h) => (
-                        <li key={h.id} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card">
-                          {h.photo ? (
-                            <img src={h.photo} alt="" loading="lazy" className="size-20 shrink-0 rounded-full object-cover object-top ring-2 ring-gold" />
-                          ) : (
-                            <span className="grid size-20 shrink-0 place-items-center rounded-full bg-secondary">
-                              <Trophy className="size-7 text-primary" aria-hidden="true" />
-                            </span>
-                          )}
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{h.award}</p>
-                            <p className="truncate font-display text-2xl font-semibold">{h.winner_name}</p>
-                          </div>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
       </div>
     </div>
   );
