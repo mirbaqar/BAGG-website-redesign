@@ -44,12 +44,8 @@ export function AlbumCard({ album, eager = false }: { album: AlbumWithCount; eag
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/80">{album.description}</p>
         ) : null}
         <p className="mt-0.5 text-sm text-muted-foreground">
-          {[
-            album.event_date ? formatDate(album.event_date, { month: "long", day: "numeric", year: "numeric" }) : null,
-            `${album.item_count} ${album.item_count === 1 ? "item" : "items"}`,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {album.event_date ? <><span className="font-bold text-foreground">{formatDate(album.event_date, { month: "long", day: "numeric", year: "numeric" })}</span>{" · "}</> : null}
+          {album.item_count} {album.item_count === 1 ? "item" : "items"}
         </p>
       </div>
     </Link>

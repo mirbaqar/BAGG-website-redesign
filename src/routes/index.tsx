@@ -114,14 +114,14 @@ function HomePage() {
                   <h2 className="min-w-0 text-2xl font-semibold sm:text-4xl">{next.name}</h2>
                 </div>
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:text-base">
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 font-bold text-foreground">
                     <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
                     {formatDate(next.event_date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                   </span>
                   {next.course || next.city ? (
                     <span className="flex min-w-0 items-center gap-1.5">
                       <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0">{[next.course, next.city].filter(Boolean).join(", ")}</span>
+                      <span className="min-w-0 font-bold text-foreground">{[next.course, next.city].filter(Boolean).join(", ")}</span>
                     </span>
                   ) : null}
                 </p>
@@ -142,7 +142,7 @@ function HomePage() {
                   ) : null}
                   {next.registration_deadline ? (
                     <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
-                      Register by {formatDate(next.registration_deadline, { month: "short", day: "numeric" })}
+                      Register by <span className="font-bold">{formatDate(next.registration_deadline, { month: "short", day: "numeric" })}</span>
                     </span>
                   ) : null}
                 </p>

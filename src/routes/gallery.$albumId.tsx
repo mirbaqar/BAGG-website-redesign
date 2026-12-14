@@ -63,9 +63,8 @@ function AlbumPage() {
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            {[categoryLabel(album.category), album.event_date ? formatDate(album.event_date, { month: "long", day: "numeric", year: "numeric" }) : null]
-              .filter(Boolean)
-              .join(" · ")}
+            {categoryLabel(album.category)}
+            {album.event_date ? <> · <span className="font-bold text-foreground">{formatDate(album.event_date, { month: "long", day: "numeric", year: "numeric" })}</span></> : null}
           </p>
           <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{album.title}</h1>
           {album.description ? <p className="mt-2 max-w-2xl text-muted-foreground">{album.description}</p> : null}

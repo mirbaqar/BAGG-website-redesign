@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
@@ -17,7 +17,14 @@ export function AnnouncementCard({ post }: { post: Post }) {
       </p>
       <h3 className="mt-1 text-lg font-semibold">{post.title}</h3>
       <div id={bodyId} className={`mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-foreground/80 ${expanded ? "" : "line-clamp-3"}`}>
-        {post.body}
+        {post.body.split("\n").map((line, index) => (
+          <Fragment key={index}>
+            {index > 0 ? "\n" : null}
+            {/[A-Z]/.test(line) && line === line.toUpperCase() ? (
+              <strong className="font-bold text-foreground">{line}</strong>
+            ) : line}
+          </Fragment>
+        ))}
       </div>
       {expandable ? (
         <Button

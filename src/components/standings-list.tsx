@@ -9,7 +9,7 @@ export function ResultsTable({ name, results }: { name: string; results: PlayerR
                     <table className="w-full text-left text-xs sm:text-sm">
                       <caption className="sr-only">Tournament results for {name}</caption>
                       <thead className="text-muted-foreground"><tr><th className="pb-2 pr-3">Date</th><th className="pb-2 pr-3">Tournament</th><th className="pb-2 pr-3 text-center">Place</th><th className="hidden pb-2 pr-3 text-right sm:table-cell">Score</th><th className="pb-2 text-right">Points</th></tr></thead>
-                      <tbody>{results.map((result, index) => <tr key={index} className="border-t border-border"><td className="whitespace-nowrap py-2 pr-3 text-muted-foreground">{result.date}</td><td className="py-2 pr-3">{result.tournament}</td><td className="py-2 pr-3 text-center font-semibold text-primary">{result.place}</td><td className="hidden py-2 pr-3 text-right text-muted-foreground sm:table-cell">{result.scores === "scorecard" ? "—" : result.scores}</td><td className="py-2 text-right tabular-nums">{formatPoints(result.points)}</td></tr>)}</tbody>
+                      <tbody>{results.map((result, index) => <tr key={index} className="border-t border-border"><td className="whitespace-nowrap py-2 pr-3 font-bold text-foreground">{result.date}</td><td className="py-2 pr-3">{result.tournament}</td><td className="py-2 pr-3 text-center font-semibold text-primary">{result.place}</td><td className="hidden py-2 pr-3 text-right text-muted-foreground sm:table-cell">{result.scores === "scorecard" ? "—" : result.scores}</td><td className="py-2 text-right tabular-nums">{formatPoints(result.points)}</td></tr>)}</tbody>
                     </table>
     </div>
   );

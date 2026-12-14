@@ -58,7 +58,7 @@ export function TournamentCard({
             <p className="text-base font-bold text-foreground">{formatDate(t.event_date, { weekday: "long" })}{endDate ? `${joiner}${formatDate(endDate, { weekday: "long" })}` : ""}</p>
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <span className="text-base font-bold normal-case tracking-normal text-primary">{formatDate(t.event_date, { month: "long", day: "numeric" })}{endDate ? `–${formatDate(endDate, { day: "numeric" })}` : ""}</span>
-              {t.course ? <span className="font-medium normal-case tracking-normal"> · {t.course}</span> : null}
+              {t.course ? <span className="font-bold normal-case tracking-normal text-foreground"> · {t.course}</span> : null}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug">{t.name}</h3>
             {eventBadge ? <div className="mt-1.5">{eventBadge}</div> : null}
@@ -97,7 +97,7 @@ export function TournamentCard({
           <span className="text-xl font-bold uppercase tracking-wide text-primary sm:text-2xl">
             {formatDate(t.event_date, { month: "short" })}
           </span>
-          <span className={`whitespace-nowrap font-display font-semibold text-primary ${endDate ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+          <span className={`whitespace-nowrap font-display font-bold text-primary ${endDate ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
             {endDate ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(endDate, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
           </span>
         </div>
@@ -120,7 +120,7 @@ export function TournamentCard({
               {t.course || t.city ? (
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                   <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">{[t.course, t.city].filter(Boolean).join(", ")}</span>
+                  <span className="min-w-0 font-bold text-foreground">{[t.course, t.city].filter(Boolean).join(", ")}</span>
                 </p>
               ) : null}
             </div>
@@ -129,7 +129,7 @@ export function TournamentCard({
           {!done && t.registration_deadline ? (
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
               <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-              Register by {formatDate(t.registration_deadline, { month: "long", day: "numeric" })}
+              Register by <span className="font-bold text-foreground">{formatDate(t.registration_deadline, { month: "long", day: "numeric" })}</span>
             </p>
           ) : null}
           {days.length ? (
@@ -142,7 +142,7 @@ export function TournamentCard({
                     <p className="text-lg font-bold text-primary">{formatDate(day.date, { month: "long", day: "numeric" })}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{day.course}</p>
+                    <p className="text-sm font-bold text-foreground">{day.course}</p>
                     <p className="text-sm text-muted-foreground">First tee {day.teeTime}{day.tentativeTeeTime ? " (tentative)" : ""}</p>
                   </div>
                 </div>

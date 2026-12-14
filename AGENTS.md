@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Home announcements stay in `posts` and use `AnnouncementCard` for independent accessible Read more / Show less controls; season recaps distinguish recorded POY finishes from tournament flight wins.
+- Home announcements stay in `posts` and use `AnnouncementCard` for independent accessible Read more / Show less controls; uppercase section-title lines render bold to distinguish them from narrative text. Season recaps distinguish recorded POY finishes from tournament flight wins.
 
 - Membership requests use shared question definitions and validation in `src/lib/membership.ts` (form, organizer fields and email stay aligned), a public submit-only server function, and an organizer-only table; owner email notifications follow a successful save so delivery failure never loses a request.
 

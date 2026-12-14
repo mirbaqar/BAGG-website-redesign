@@ -159,7 +159,7 @@ function ResultRow({ event }: { event: PastResult }) {
               </span>
             ) : null}
           </h3>
-          {meta.length ? <p className="mt-0.5 text-sm text-muted-foreground">{meta.join(" · ")}</p> : null}
+          {meta.length ? <p className="mt-0.5 text-sm text-muted-foreground">{meta.map((value, index) => <span key={index}>{index > 0 ? " · " : null}<span className={value === event.date_label || value === event.course ? "font-bold text-foreground" : ""}>{value}</span></span>)}</p> : null}
           {event.note ? <p className="mt-0.5 text-xs text-muted-foreground">{event.note}</p> : null}
         </div>
         {event.course && courseLogo(event.course) ? <CourseLogo course={event.course} className="h-10 w-14 p-1" /> : null}

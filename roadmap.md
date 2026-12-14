@@ -40,3 +40,5 @@
 - [ ] Waiting on the club: the exact three CC Cup playing days and venue.
 
 - [x] Add searchable Pace of Play tips, the source PDF and the current official USGA Rules link; desktop/phone, PDF download and guideline search tests passed.
+
+- [x] Emphasize Season Wrap-Up section titles and golf venue names/dates across public event displays; desktop and phone checks passed.
