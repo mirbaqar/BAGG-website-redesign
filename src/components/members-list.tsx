@@ -33,7 +33,8 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
   return (
     <section aria-label="Members" className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
       <div className={`grid ${COLUMNS} gap-2 bg-fairway px-4 py-3 text-xs font-semibold uppercase tracking-wider text-fairway-foreground`}>
-        <span className="col-span-2">{heading("name", "Member", "inline-flex")}</span>
+        <span aria-hidden="true" />
+        {heading("name", "Member", "inline-flex")}
         {heading("index", "Index", "flex justify-end sm:justify-center")}
         <span className="hidden text-center sm:block">Events</span>
         {heading("wins", "Wins", "hidden justify-center sm:flex")}
@@ -48,7 +49,7 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
           const index = member.handicap_index === null ? "—" : member.handicap_index.toFixed(1);
           return (
             <details key={member.id} className="group/member" data-testid="member">
-              <summary className={`grid cursor-pointer list-none ${COLUMNS} items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary`}>
+              <summary className={`grid cursor-pointer list-none ${COLUMNS} items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden`}>
                 <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">{member.first_name.charAt(0)}{member.last_name.charAt(0)}</span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold sm:text-base">{name}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-open/member:rotate-180" aria-hidden="true" /></span>
@@ -91,7 +92,7 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
                       <div className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                         {career.seasons.map((season) => (
                           <details key={season.season} className="group/season" data-testid={`season-${season.season}`}>
-                            <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
+                            <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                               <span className="min-w-0">
                                 <span className="flex items-center gap-2 font-semibold">{season.season} season<ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-open/season:rotate-180" aria-hidden="true" /></span>
                                 <span className="block text-xs text-muted-foreground">Ranked {season.tied ? "T" : "#"}{season.rank} · {season.events} events{season.detailsAvailable ? ` · ${season.wins} wins · ${season.topTens} top 10` : ""}</span>

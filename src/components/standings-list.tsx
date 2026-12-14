@@ -44,7 +44,7 @@ export function StandingsList({ players, previousRanks, previousSeason }: { play
           const rankLabel = `${(rankCounts.get(player.rank) ?? 0) > 1 ? "T" : ""}${player.rank}`;
           return (
             <details key={player.id} className="group" data-testid={`player-${player.player_key}`}>
-              <summary className={`grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_4.5rem] items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_3.5rem_4rem_5.5rem] ${player.rank <= 3 ? "bg-gold/10" : ""}`}>
+              <summary className={`grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_4.5rem] items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_3.5rem_4rem_5.5rem] [&::-webkit-details-marker]:hidden ${player.rank <= 3 ? "bg-gold/10" : ""}`}>
                 <span className="text-sm font-semibold text-muted-foreground">{player.rank <= 3 ? <span className="flex items-center gap-1 text-primary"><Trophy className="size-3.5" aria-hidden="true" />{rankLabel}</span> : rankLabel}</span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold sm:text-base">{player.player_name}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" /></span>
