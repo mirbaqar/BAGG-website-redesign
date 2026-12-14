@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const NAV = [
   { to: "/", label: "Home", short: "Home", icon: Home },
-  { to: "/tournaments", label: "Tournaments", short: "Events", icon: CalendarDays },
+  { to: "/tournaments", label: "Tournaments", short: "Schedule", icon: CalendarDays },
   { to: "/standings", label: "Standings", short: "Standings", icon: Trophy },
   { to: "/members", label: "Members", short: "Members", icon: Users },
   { to: "/gallery", label: "Memories", short: "Memories", icon: Images },
