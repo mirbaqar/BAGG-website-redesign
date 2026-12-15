@@ -128,6 +128,18 @@ export const pastResultsQuery = queryOptions({
   },
 });
 
+export type MipRow = Tables<"mip_standings">;
+
+export const mipQuery = queryOptions({
+  queryKey: ["mip_standings"],
+  staleTime,
+  queryFn: async (): Promise<MipRow[]> => {
+    const { data, error } = await supabase.from("mip_standings").select("*").order("season", { ascending: false }).order("player_name");
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
 export const honorsQuery = queryOptions({
   queryKey: ["honors"],
   staleTime,

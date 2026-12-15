@@ -47,3 +47,5 @@
 
 - [x] Member photos on the Members list (initials when none), with organizer upload under Manage site; four provided photos attached.
 - [ ] Waiting on the club: photos for the remaining members.
+
+- [x] Most Improved Player tab on Standings with the 2026 NCGA report (53 roster members; Amer Akhtar left out as a non-member; PDF not published), editable under Manage site.

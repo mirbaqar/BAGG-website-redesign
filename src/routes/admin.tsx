@@ -25,6 +25,7 @@ const TABS = [
   { id: "photos", label: "Memories" },
   { id: "honors", label: "Season honors" },
   { id: "standings", label: "POY standings" },
+  { id: "mip", label: "Most improved" },
   { id: "members", label: "Members" },
   { id: "requests", label: "Membership requests" },
   { id: "settings", label: "BlueGolf & links" },
@@ -134,6 +135,13 @@ const STANDINGS_FIELDS: Field[] = [
   { name: "results", label: "Tournament outcomes", type: "textarea", help: "One line per event: Date | Tournament | Place | Points | Score. Example: Feb 15 | Desi Masters 2026 | T1 | 175 | 72. Wins and top tens are calculated from these places." },
   { name: "details_available", label: "Tournament details verified", type: "checkbox" },
   { name: "refreshed_on", label: "Last checked on BlueGolf", type: "date", required: true },
+];
+
+const MIP_FIELDS: Field[] = [
+  { name: "season", label: "Season", type: "number", required: true },
+  { name: "player_name", label: "Player", type: "text", required: true, help: "Add only golfers who are on the BAGG roster, spelled as on the Members page so their photo shows." },
+  { name: "start_index", label: "Starting Handicap Index", type: "number", step: "0.1", required: true },
+  { name: "end_index", label: "Ending Handicap Index", type: "number", step: "0.1", required: true },
 ];
 
 const MEMBER_FIELDS: Field[] = [
@@ -292,6 +300,7 @@ function AdminPage() {
         ) : null}
         {active === "settings" ? <SettingsManager /> : null}
         {active === "standings" ? <ResourceManager table="poy_standings" singular="player standing" intro="Copied BlueGolf standings. Keep the official points total and update tournament outcomes to recalculate wins and top tens." fields={STANDINGS_FIELDS} orderBy="rank" ascending defaults={{ season: new Date().getFullYear(), refreshed_on: new Date().toLocaleDateString("en-CA"), details_available: true }} titleOf={(r) => str(r["player_name"])} subtitleOf={(r) => `${String(r["season"])} · #${String(r["rank"])} · ${String(r["points"])} points`} /> : null}
+        {active === "mip" ? <ResourceManager table="mip_standings" singular="most improved entry" intro="The year-end NCGA Most Improved Golfer report, shown under Standings. Enter each roster member's starting and ending Handicap Index; the ranking and improvement factor are worked out automatically." fields={MIP_FIELDS} orderBy="season" ascending={false} defaults={{ season: new Date().getFullYear() }} titleOf={(r) => str(r["player_name"])} subtitleOf={(r) => `${String(r["season"])} · ${String(r["start_index"])} → ${String(r["end_index"])}`} /> : null}
         {active === "members" ? <ResourceManager table="members" singular="member" intro="The club roster shown on the Members page. Photos show to everyone; emails, phone numbers and Handicap IDs are visible only to signed-in members." fields={MEMBER_FIELDS} orderBy="last_name" ascending titleOf={(r) => `${str(r["first_name"])} ${str(r["last_name"])}`} subtitleOf={(r) => [r["handicap_index"] == null ? "" : `Index ${String(r["handicap_index"])}`, str(r["email"])].filter(Boolean).join(" · ")} /> : null}
         {active === "organizers" ? <OrganizersManager /> : null}
       </div>

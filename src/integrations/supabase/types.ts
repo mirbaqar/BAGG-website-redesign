@@ -276,6 +276,37 @@ export type Database = {
         }
         Relationships: []
       }
+      mip_standings: {
+        Row: {
+          created_at: string
+          end_index: number
+          id: string
+          player_name: string
+          season: number
+          start_index: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_index: number
+          id?: string
+          player_name: string
+          season: number
+          start_index: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_index?: number
+          id?: string
+          player_name?: string
+          season?: number
+          start_index?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organizer_emails: {
         Row: {
           added_at: string

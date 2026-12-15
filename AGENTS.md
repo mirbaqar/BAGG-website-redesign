@@ -59,4 +59,4 @@ use the editor.
 - The Guidelines page keeps search text, document and topic in the optional `q`, `doc` and `topic` search params; a section link is the page hash (`sectionAnchor`). `/news` redirects to `/guidelines`; announcements (`posts`) show on the home page only.
 - Pre-calendar seasons live in `past_results` (public read, organizer write; `category` tournament/award), shown at `/past-tournaments`, linked only from Tournaments; rules in `src/lib/history.ts`, tests in `src/test/history.test.ts`.
 
-- TournamentCard shares date/header/venue placement across statuses; only registration or results content changes, keeping mixed-season lists consistent.
+- TournamentCard shares date/header/venue placement across statuses; only registration or results content changes.
