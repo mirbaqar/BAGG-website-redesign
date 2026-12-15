@@ -63,6 +63,7 @@ describe("Public access boundaries", () => {
     const rows = await response.json() as Record<string, unknown>[];
     expect(rows.length).toBe(1);
     expect(rows[0]).toHaveProperty("last_name");
+    expect(rows[0]).toHaveProperty("photo");
     for (const hidden of ["email", "mobile", "handicap_id"]) expect(rows[0]).not.toHaveProperty(hidden);
   });
 

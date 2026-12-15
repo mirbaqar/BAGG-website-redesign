@@ -43,16 +43,17 @@ export const standingsQuery = queryOptions({
   },
 });
 
-export type PublicMember = { id: string; first_name: string; last_name: string; handicap_index: number | null; index_updated: string; player_key: string | null };
+export type PublicMember = { id: string; first_name: string; last_name: string; handicap_index: number | null; index_updated: string; player_key: string | null; photo: string | null };
 
-/** Names and index only; contact details stay in the members table, readable by signed-in members. */
+/** Names, index and photo only; contact details stay in the members table, readable by signed-in members. */
 export const membersQuery = queryOptions({
   queryKey: ["members"],
   staleTime,
   queryFn: async (): Promise<PublicMember[]> => {
     const { data, error } = await supabase.from("public_members").select("*").order("last_name").order("first_name");
     if (error) throw new Error(error.message);
-    return data.flatMap((row) => row.id && row.first_name !== null && row.last_name !== null ? [{ id: row.id, first_name: row.first_name, last_name: row.last_name, handicap_index: row.handicap_index, index_updated: row.index_updated ?? "", player_key: row.player_key }] : []);
+    const rows: PublicMember[] = data.flatMap((row) => row.id && row.first_name !== null && row.last_name !== null ? [{ id: row.id, first_name: row.first_name, last_name: row.last_name, handicap_index: row.handicap_index, index_updated: row.index_updated ?? "", player_key: row.player_key, photo: row.photo }] : []);
+    return resolveMedia(rows, ["photo"]);
   },
 });
 

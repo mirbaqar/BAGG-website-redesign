@@ -44,3 +44,6 @@
 - [x] Emphasize Season Wrap-Up section titles and golf venue names/dates across public event displays; desktop and phone checks passed.
 
 - [x] Unify thin tournament cards across planned events and completed results; all three seasons checked on desktop and phone, with tournament tests passing.
+
+- [x] Member photos on the Members list (initials when none), with organizer upload under Manage site; four provided photos attached.
+- [ ] Waiting on the club: photos for the remaining members.

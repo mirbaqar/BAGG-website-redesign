@@ -183,6 +183,7 @@ export type Database = {
           index_updated: string
           last_name: string
           mobile: string
+          photo: string | null
           player_key: string | null
         }
         ComputedFields: never
@@ -196,6 +197,7 @@ export type Database = {
           index_updated?: string
           last_name: string
           mobile?: string
+          photo?: string | null
           player_key?: string | null
         }
         Update: {
@@ -208,6 +210,7 @@ export type Database = {
           index_updated?: string
           last_name?: string
           mobile?: string
+          photo?: string | null
           player_key?: string | null
         }
         Relationships: []
@@ -563,6 +566,7 @@ export type Database = {
           id: string | null
           index_updated: string | null
           last_name: string | null
+          photo: string | null
           player_key: string | null
         }
         ComputedFields: never
@@ -572,6 +576,7 @@ export type Database = {
           id?: string | null
           index_updated?: string | null
           last_name?: string | null
+          photo?: string | null
           player_key?: string | null
         }
         Update: {
@@ -580,6 +585,7 @@ export type Database = {
           id?: string | null
           index_updated?: string | null
           last_name?: string | null
+          photo?: string | null
           player_key?: string | null
         }
         Relationships: []

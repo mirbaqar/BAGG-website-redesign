@@ -19,6 +19,8 @@ export interface Field {
   help?: string;
   placeholder?: string;
   step?: string;
+  /** Image fields only: larger pictures are scaled down to this many pixels before upload. */
+  maxSize?: number;
   options?: { value: string; label: string }[];
 }
 
@@ -55,6 +57,25 @@ export async function uploadMedia(file: File, folder: string): Promise<string> {
   return path;
 }
 
+/** Scales a large picture down in the browser so small portraits stay quick to load. */
+async function shrinkImage(file: File, max: number): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = max / Math.max(bitmap.width, bitmap.height);
+    if (scale >= 1) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    return blob ? new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
+}
+
 export function useViewableSrc(value: string): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
@@ -77,7 +98,7 @@ export function useViewableSrc(value: string): string | null {
   return src;
 }
 
-function ImageInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+function ImageInput({ id, value, maxSize, onChange }: { id: string; value: string; maxSize: number | undefined; onChange: (v: string) => void }) {
   const [busy, setBusy] = useState(false);
   const preview = useViewableSrc(value);
   return (
@@ -101,7 +122,8 @@ function ImageInput({ id, value, onChange }: { id: string; value: string; onChan
             const file = e.target.files?.[0];
             if (!file) return;
             setBusy(true);
-            uploadMedia(file, "covers")
+            (maxSize ? shrinkImage(file, maxSize) : Promise.resolve(file))
+              .then((picture) => uploadMedia(picture, "covers"))
               .then(onChange)
               .catch(() => toast.error("That photo couldn't be uploaded. Photos can be up to 50 MB."))
               .finally(() => setBusy(false));
@@ -155,7 +177,7 @@ export function ResourceForm({
             {f.type === "textarea" ? (
               <Textarea id={id} rows={4} value={text} placeholder={f.placeholder} onChange={(e) => set(f.name, e.target.value)} />
             ) : f.type === "image" ? (
-              <ImageInput id={id} value={text} onChange={(v) => set(f.name, v)} />
+              <ImageInput id={id} value={text} maxSize={f.maxSize} onChange={(v) => set(f.name, v)} />
             ) : f.type === "select" ? (
               <select
                 id={id}

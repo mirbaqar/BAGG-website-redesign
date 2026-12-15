@@ -139,6 +139,7 @@ const STANDINGS_FIELDS: Field[] = [
 const MEMBER_FIELDS: Field[] = [
   { name: "first_name", label: "First name", type: "text", required: true },
   { name: "last_name", label: "Last name", type: "text", required: true },
+  { name: "photo", label: "Photo", type: "image", maxSize: 512, help: "A clear head-and-shoulders picture works best. Shown to everyone next to the member's name; members without one show their initials." },
   { name: "handicap_id", label: "Handicap ID", type: "text", help: "Shown only to signed-in members." },
   { name: "handicap_index", label: "Current index", type: "number", step: "0.1" },
   { name: "index_updated", label: "Index as of", type: "text", placeholder: "Oct 28" },
@@ -291,7 +292,7 @@ function AdminPage() {
         ) : null}
         {active === "settings" ? <SettingsManager /> : null}
         {active === "standings" ? <ResourceManager table="poy_standings" singular="player standing" intro="Copied BlueGolf standings. Keep the official points total and update tournament outcomes to recalculate wins and top tens." fields={STANDINGS_FIELDS} orderBy="rank" ascending defaults={{ season: new Date().getFullYear(), refreshed_on: new Date().toLocaleDateString("en-CA"), details_available: true }} titleOf={(r) => str(r["player_name"])} subtitleOf={(r) => `${String(r["season"])} · #${String(r["rank"])} · ${String(r["points"])} points`} /> : null}
-        {active === "members" ? <ResourceManager table="members" singular="member" intro="The club roster shown on the Members page. Emails, phone numbers and Handicap IDs are visible only to signed-in members." fields={MEMBER_FIELDS} orderBy="last_name" ascending titleOf={(r) => `${str(r["first_name"])} ${str(r["last_name"])}`} subtitleOf={(r) => [r["handicap_index"] == null ? "" : `Index ${String(r["handicap_index"])}`, str(r["email"])].filter(Boolean).join(" · ")} /> : null}
+        {active === "members" ? <ResourceManager table="members" singular="member" intro="The club roster shown on the Members page. Photos show to everyone; emails, phone numbers and Handicap IDs are visible only to signed-in members." fields={MEMBER_FIELDS} orderBy="last_name" ascending titleOf={(r) => `${str(r["first_name"])} ${str(r["last_name"])}`} subtitleOf={(r) => [r["handicap_index"] == null ? "" : `Index ${String(r["handicap_index"])}`, str(r["email"])].filter(Boolean).join(" · ")} /> : null}
         {active === "organizers" ? <OrganizersManager /> : null}
       </div>
     </div>

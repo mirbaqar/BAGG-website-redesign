@@ -50,7 +50,11 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
           return (
             <details key={member.id} className="group/member" data-testid="member">
               <summary className={`grid cursor-pointer list-none ${COLUMNS} items-center gap-2 px-4 py-3 transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden`}>
-                <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">{member.first_name.charAt(0)}{member.last_name.charAt(0)}</span>
+                {member.photo ? (
+                  <img src={member.photo} alt="" width={36} height={36} loading="lazy" decoding="async" className="size-9 rounded-full bg-secondary object-cover ring-1 ring-border" data-testid="member-photo" />
+                ) : (
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">{member.first_name.charAt(0)}{member.last_name.charAt(0)}</span>
+                )}
                 <span className="min-w-0">
                   <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold sm:text-base">{name}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground group-open/member:rotate-180" aria-hidden="true" /></span>
                   <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{played ? `${career.events} events · ${career.wins} wins · ${career.topTens} top 10` : "No tournament results yet"}</span>
@@ -62,11 +66,13 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
                 <span className="hidden text-right text-sm tabular-nums sm:block">{career.best ? <>#{career.best.rank} <span className="text-xs text-muted-foreground">in {career.best.season}</span></> : "—"}</span>
               </summary>
               <div className="space-y-5 border-t border-border bg-secondary/40 px-4 py-4 sm:px-6">
-                <div>
+                <div className={member.photo ? "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4" : undefined}>
+                  {member.photo ? <img src={member.photo} alt={`Photo of ${name}`} width={96} height={96} loading="lazy" decoding="async" className="size-20 rounded-2xl bg-secondary object-cover shadow-card ring-1 ring-border sm:size-24" /> : null}
+                  <div className="min-w-0">
                   <h3 className="text-sm font-semibold">Contact</h3>
                   {contact ? (
                     <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                      {contact.email ? <li><a className="inline-flex items-center gap-1.5 font-medium text-primary underline underline-offset-4" href={`mailto:${contact.email}`}><Mail className="size-3.5" aria-hidden="true" />{contact.email}</a></li> : null}
+                      {contact.email ? <li className="min-w-0"><a className="inline-flex items-center gap-1.5 break-all font-medium text-primary underline underline-offset-4" href={`mailto:${contact.email}`}><Mail className="size-3.5" aria-hidden="true" />{contact.email}</a></li> : null}
                       {contact.mobile ? <li><a className="inline-flex items-center gap-1.5 font-medium text-primary underline underline-offset-4" href={`tel:${contact.mobile.replace(/[^\d+]/g, "")}`}><Phone className="size-3.5" aria-hidden="true" />{contact.mobile}</a></li> : null}
                       {contact.handicap_id ? <li className="text-muted-foreground">Handicap ID <span className="font-medium tabular-nums text-foreground">{contact.handicap_id}</span></li> : null}
                     </ul>
@@ -77,6 +83,7 @@ export function MembersList({ members, contactAccess, sort, descending, onSort }
                     </p>
                   )}
                   {member.handicap_index !== null && member.index_updated ? <p className="mt-2 text-xs text-muted-foreground">Index {index} as of {member.index_updated}</p> : null}
+                  </div>
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold">Tournament history</h3>
