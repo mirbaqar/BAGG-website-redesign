@@ -7,7 +7,7 @@ import { PageIntro } from "@/components/site-chrome";
 import { MipList, MipSpotlight } from "@/components/mip-list";
 import { StandingsList } from "@/components/standings-list";
 import { mipSeasons, rankImproved } from "@/lib/mip";
-import { membersQuery, mipQuery, settingsQuery, standingsQuery } from "@/lib/queries";
+import { membersQuery, mipQuery, settingsQuery, standingsQuery, type MipRow } from "@/lib/queries";
 import { seasonRanks } from "@/lib/standings";
 
 export const Route = createFileRoute("/standings")({
@@ -40,8 +40,10 @@ function StandingsPage() {
   const { data: standings } = useSuspenseQuery(standingsQuery);
   const { season: requested, view } = Route.useSearch();
   const showMip = view === "mip";
-  const standingsSeasons = [...new Set(standings.map((player) => player.season))];
+  const { data: mipEntries } = useSuspenseQuery(mipQuery);
+  const standingsSeasons = [...new Set([...standings.map((player) => player.season), ...mipSeasons(mipEntries)])].sort((a, b) => b - a);
   const standingsSeason = standingsSeasons.find((year) => year === requested) ?? standingsSeasons[0];
+  const seasonSearch = standingsSeason === undefined || standingsSeason === standingsSeasons[0] ? {} : { season: standingsSeason };
   const players = standings.filter((player) => player.season === standingsSeason);
   const previousSeason = (standingsSeason ?? 0) - 1;
   const previousRanks = seasonRanks(standings, previousSeason);
@@ -55,6 +57,27 @@ function StandingsPage() {
           : "The season at a glance: points, wins and top-ten finishes. Select a player to see their tournament outcomes."}
       </PageIntro>
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
+        <div className="space-y-4">
+        {standingsSeasons.length > 1 ? (
+          <nav aria-label="Standings season" className="flex flex-wrap gap-2 border-b border-border pb-3">
+            {standingsSeasons.map((year) => {
+              const active = year === standingsSeason;
+              return (
+                <Link
+                  key={year}
+                  to="/standings"
+                  search={{ ...(year === standingsSeasons[0] ? {} : { season: year }), ...(showMip ? { view: "mip" as const } : {}) }}
+                  replace
+                  resetScroll={false}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${active ? "bg-fairway text-fairway-foreground shadow-card" : "border border-border bg-card text-foreground hover:bg-secondary"}`}
+                >
+                  {year}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
         <nav aria-label="Standings view" className="inline-flex max-w-full rounded-full border border-border bg-card p-1 shadow-card">
           {([["poy", "Player of the Year"], ["mip", "Most Improved Player"]] as const).map(([id, label]) => {
             const active = (id === "mip") === showMip;
@@ -62,7 +85,7 @@ function StandingsPage() {
               <Link
                 key={id}
                 to="/standings"
-                search={id === "mip" ? { view: "mip" } : {}}
+                search={id === "mip" ? { ...seasonSearch, view: "mip" as const } : seasonSearch}
                 replace
                 resetScroll={false}
                 aria-current={active ? "page" : undefined}
@@ -73,30 +96,10 @@ function StandingsPage() {
             );
           })}
         </nav>
-        {showMip ? <MipView requested={requested} /> : null}
+        </div>
+        {showMip && standingsSeason !== undefined ? <MipView season={standingsSeason} entries={mipEntries} /> : null}
         {!showMip && players.length > 0 ? (
           <section className="space-y-4">
-            {standingsSeasons.length > 1 ? (
-              <nav aria-label="Standings season" className="flex flex-wrap gap-2 border-b border-border pb-3">
-                {standingsSeasons.map((year) => {
-                  const active = year === standingsSeason;
-                  return (
-                    <Link
-                      key={year}
-                      to="/standings"
-                      search={year === standingsSeasons[0] ? {} : { season: year }}
-                      replace
-                      resetScroll={false}
-                      activeOptions={{ exact: true }}
-                      aria-current={active ? "page" : undefined}
-                      className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${active ? "bg-fairway text-fairway-foreground shadow-card" : "border border-border bg-card text-foreground hover:bg-secondary"}`}
-                    >
-                      {year}
-                    </Link>
-                  );
-                })}
-              </nav>
-            ) : null}
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div><h2 className="text-2xl font-semibold">{standingsSeason} standings</h2><p className="mt-1 text-sm text-muted-foreground">{players.length} players · Updated {refreshedOn} · Copied from BlueGolf</p></div>
               <a href={`https://ncgaclub.bluegolf.com/bluegolf/ncgaclubbayareaggroup${String(standingsSeason ?? 2026).slice(-2)}/poy/playeroftheyearpoy/index.htm?start=0&sort=standings`} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary underline underline-offset-4">{standingsSeason} standings on BlueGolf ↗</a>
@@ -125,37 +128,15 @@ function StandingsPage() {
   );
 }
 
-function MipView({ requested }: { requested: number | undefined }) {
-  const { data: entries } = useSuspenseQuery(mipQuery);
+function MipView({ season, entries }: { season: number; entries: MipRow[] }) {
   const { data: members } = useSuspenseQuery(membersQuery);
-  const seasons = mipSeasons(entries);
-  const season = seasons.find((year) => year === requested) ?? seasons[0];
   const note = "The Most Improved Player is named at the end of each year, once the NCGA publishes its Most Improved Golfer report in December.";
-  if (season === undefined) return <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-muted-foreground">{note}</p>;
+  if (!entries.some((entry) => entry.season === season))
+    return <p data-testid="mip-empty" className="rounded-2xl border border-dashed border-border bg-card p-6 text-muted-foreground">We currently do not have Most Improved Player information for {season}.</p>;
   const rows = rankImproved(entries, season);
   const photos = new Map(members.flatMap((member) => (member.photo ? [[`${member.first_name} ${member.last_name}`.toLowerCase(), member.photo] as const] : [])));
   return (
     <section className="space-y-6">
-      {seasons.length > 1 ? (
-        <nav aria-label="Most improved season" className="flex flex-wrap gap-2 border-b border-border pb-3">
-          {seasons.map((year) => {
-            const active = year === season;
-            return (
-              <Link
-                key={year}
-                to="/standings"
-                search={year === seasons[0] ? { view: "mip" } : { view: "mip", season: year }}
-                replace
-                resetScroll={false}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${active ? "bg-fairway text-fairway-foreground shadow-card" : "border border-border bg-card text-foreground hover:bg-secondary"}`}
-              >
-                {year}
-              </Link>
-            );
-          })}
-        </nav>
-      ) : null}
       <MipSpotlight season={season} winners={rows.filter((row) => row.rank === 1)} photos={photos} />
       <div className="space-y-4">
         <div><h2 className="text-2xl font-semibold">{season} most improved ranking</h2><p className="mt-1 text-sm text-muted-foreground">{rows.length} members · From the NCGA Most Improved Golfer report</p></div>
