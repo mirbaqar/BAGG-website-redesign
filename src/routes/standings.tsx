@@ -11,13 +11,11 @@ import { membersQuery, mipQuery, settingsQuery, standingsQuery } from "@/lib/que
 import { seasonRanks } from "@/lib/standings";
 
 export const Route = createFileRoute("/standings")({
-  validateSearch: (search: Record<string, unknown>): { season?: number; view?: "mip"; q?: string } => {
+  validateSearch: (search: Record<string, unknown>): { season?: number; view?: "mip" } => {
     const season = Number(search["season"]);
-    const q = search["q"];
     return {
       ...(Number.isInteger(season) && season > 2000 ? { season } : {}),
       ...(search["view"] === "mip" ? { view: "mip" as const } : {}),
-      ...(typeof q === "string" && q ? { q } : {}),
     };
   },
   loader: ({ context: { queryClient } }) =>
@@ -40,7 +38,7 @@ export const Route = createFileRoute("/standings")({
 function StandingsPage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const { data: standings } = useSuspenseQuery(standingsQuery);
-  const { season: requested, view, q } = Route.useSearch();
+  const { season: requested, view } = Route.useSearch();
   const showMip = view === "mip";
   const standingsSeasons = [...new Set(standings.map((player) => player.season))];
   const standingsSeason = standingsSeasons.find((year) => year === requested) ?? standingsSeasons[0];
@@ -75,7 +73,7 @@ function StandingsPage() {
             );
           })}
         </nav>
-        {showMip ? <MipView requested={requested} query={q ?? ""} /> : null}
+        {showMip ? <MipView requested={requested} /> : null}
         {!showMip && players.length > 0 ? (
           <section className="space-y-4">
             {standingsSeasons.length > 1 ? (
@@ -127,10 +125,9 @@ function StandingsPage() {
   );
 }
 
-function MipView({ requested, query }: { requested: number | undefined; query: string }) {
+function MipView({ requested }: { requested: number | undefined }) {
   const { data: entries } = useSuspenseQuery(mipQuery);
   const { data: members } = useSuspenseQuery(membersQuery);
-  const navigate = Route.useNavigate();
   const seasons = mipSeasons(entries);
   const season = seasons.find((year) => year === requested) ?? seasons[0];
   const note = "The Most Improved Player is named at the end of each year, once the NCGA publishes its Most Improved Golfer report in December.";
@@ -162,7 +159,7 @@ function MipView({ requested, query }: { requested: number | undefined; query: s
       <MipSpotlight season={season} winners={rows.filter((row) => row.rank === 1)} photos={photos} />
       <div className="space-y-4">
         <div><h2 className="text-2xl font-semibold">{season} most improved ranking</h2><p className="mt-1 text-sm text-muted-foreground">{rows.length} members · From the NCGA Most Improved Golfer report</p></div>
-        <MipList rows={rows} photos={photos} query={query} onQuery={(next) => void navigate({ to: ".", search: (prev) => ({ ...(prev.season ? { season: prev.season } : {}), view: "mip" as const, ...(next ? { q: next } : {}) }), replace: true, resetScroll: false })} />
+        <MipList rows={rows} photos={photos} />
         <p className="text-xs leading-relaxed text-muted-foreground">Improvement factor = (starting Handicap Index + 12) ÷ (ending Handicap Index + 12), comparing the first and last index revisions of the season; the highest factor is the Most Improved Player. A minus change means the index came down. Only members on the BAGG roster are listed.</p>
         <p className="text-xs leading-relaxed text-muted-foreground">{note}</p>
       </div>
