@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, History } from "lucide-react";
+import { History } from "lucide-react";
 
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
 import { RouteError, RouteNotFound } from "@/components/route-states";
@@ -131,22 +131,6 @@ function TournamentsPage() {
             />
           </div>
           ) : null}
-        </section>
-
-        <section aria-labelledby="past-winners-link">
-          <Link
-            to="/past-tournaments"
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-colors hover:border-primary hover:bg-secondary"
-          >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/25 text-gold-foreground">
-              <History className="size-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span id="past-winners-link" className="block font-display text-lg font-semibold">Past Tournaments & Winners</span>
-              <span className="block text-sm text-muted-foreground">Winners, courses and season awards from earlier BAGG seasons, back to 2006.</span>
-            </span>
-            <ArrowRight className="size-5 shrink-0 text-primary" aria-hidden="true" />
-          </Link>
         </section>
 
       </div>
