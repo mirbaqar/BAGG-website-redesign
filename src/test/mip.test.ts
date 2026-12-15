@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatFactor, formatIndexChange, improvementFactor, mipSeasons, rankImproved } from "@/lib/mip";
+import { formatFactor, formatIndexChange, improvementFactor, mipSeasonHighlights, mipSeasons, mipTrends, rankImproved } from "@/lib/mip";
 
 const entry = (player_name: string, start_index: number, end_index: number, season = 2026) => ({ season, player_name, start_index, end_index });
 
@@ -32,5 +32,44 @@ describe("Most Improved Player", () => {
     expect(formatIndexChange(row?.change ?? 0)).toBe("−5.4");
     expect(formatIndexChange(2.1)).toBe("+2.1");
     expect(formatIndexChange(0)).toBe("0.0");
+  });
+});
+
+describe("Most Improved Player year over year", () => {
+  // Figures from the 2024, 2025 and 2026 NCGA reports.
+  const rows = [
+    entry("Samir Qureshi", 27.0, 25.5, 2024), entry("Samir Qureshi", 26.0, 22.9, 2025), entry("Samir Qureshi", 22.5, 21.5, 2026),
+    entry("Imran Rizvi", 18.9, 14.0, 2024), entry("Imran Rizvi", 14.0, 14.5, 2025), entry("Imran Rizvi", 14.6, 15.0, 2026),
+    entry("Amer Ather", 11.6, 14.2, 2024), entry("Amer Ather", 14.2, 15.8, 2025), entry("Amer Ather", 15.8, 10.4, 2026),
+    entry("Waseem Ahmad", 22.7, 20.0, 2025), entry("Waseem Ahmad", 20.0, 20.0, 2026),
+  ];
+  it("counts seasons in a row with a lower index and the index change since the first of them", () => {
+    const samir = mipTrends(rows, 2026).get("samir qureshi");
+    expect(samir?.streak).toBe(3);
+    expect(samir?.since).toEqual({ season: 2024, change: -5.5 });
+    expect(mipTrends(rows, 2026).get("amer ather")?.streak).toBe(1);
+    expect(mipTrends(rows, 2026).get("imran rizvi")?.streak).toBe(0);
+  });
+  it("compares the ranking with the previous season and remembers earlier winners", () => {
+    const trends = mipTrends(rows, 2026);
+    expect(trends.get("amer ather")?.movement).toEqual({ kind: "up", places: 3 });
+    expect(trends.get("amer ather")?.previousRank).toBe(4);
+    expect(trends.get("imran rizvi")?.titles).toEqual([2024]);
+    expect(trends.get("imran rizvi")?.movement).toEqual({ kind: "down", places: 1 });
+    expect(mipTrends(rows, 2025).get("waseem ahmad")?.movement).toEqual({ kind: "new" });
+  });
+  it("looks back only, so the first stored season has nothing to compare", () => {
+    const first = mipTrends(rows, 2024).get("samir qureshi");
+    expect(first).toEqual({ movement: null, previousRank: undefined, streak: 1, since: null, titles: [] });
+    expect(mipSeasonHighlights(rankImproved(rows, 2024), mipTrends(rows, 2024), 2024)).toEqual([]);
+  });
+  it("picks the season talking points", () => {
+    const highlights = mipSeasonHighlights(rankImproved(rows, 2026), mipTrends(rows, 2026), 2026);
+    expect(highlights.map((item) => [item.id, item.value, item.names])).toEqual([
+      ["streak", "3 seasons in a row", ["Samir Qureshi"]],
+      ["drop", "−5.5", ["Samir Qureshi"]],
+      ["climb", "▲ 3 places", ["Amer Ather"]],
+    ]);
+    expect(highlights[1]?.label).toBe("Biggest index drop since 2024");
   });
 });

@@ -4,9 +4,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BlueGolfEmbed } from "@/components/bluegolf-embed";
 import { RouteError, RouteNotFound } from "@/components/route-states";
 import { PageIntro } from "@/components/site-chrome";
-import { MipList, MipSpotlight } from "@/components/mip-list";
+import { MipHighlights, MipList, MipSpotlight } from "@/components/mip-list";
 import { StandingsList } from "@/components/standings-list";
-import { mipSeasons, rankImproved } from "@/lib/mip";
+import { mipKey, mipSeasonHighlights, mipSeasons, mipTrends, rankImproved } from "@/lib/mip";
 import { membersQuery, mipQuery, settingsQuery, standingsQuery, type MipRow } from "@/lib/queries";
 import { seasonRanks } from "@/lib/standings";
 
@@ -134,14 +134,18 @@ function MipView({ season, entries }: { season: number; entries: MipRow[] }) {
   if (!entries.some((entry) => entry.season === season))
     return <p data-testid="mip-empty" className="rounded-2xl border border-dashed border-border bg-card p-6 text-muted-foreground">We currently do not have Most Improved Player information for {season}.</p>;
   const rows = rankImproved(entries, season);
-  const photos = new Map(members.flatMap((member) => (member.photo ? [[`${member.first_name} ${member.last_name}`.toLowerCase(), member.photo] as const] : [])));
+  const trends = mipTrends(entries, season);
+  const highlights = mipSeasonHighlights(rows, trends, season);
+  const photos = new Map(members.flatMap((member) => (member.photo ? [[mipKey(`${member.first_name} ${member.last_name}`), member.photo] as const] : [])));
   return (
     <section className="space-y-6">
-      <MipSpotlight season={season} winners={rows.filter((row) => row.rank === 1)} photos={photos} />
+      <MipSpotlight season={season} winners={rows.filter((row) => row.rank === 1)} photos={photos} trends={trends} />
+      <MipHighlights highlights={highlights} />
       <div className="space-y-4">
         <div><h2 className="text-2xl font-semibold">{season} most improved ranking</h2><p className="mt-1 text-sm text-muted-foreground">{rows.length} members · From the NCGA Most Improved Golfer report</p></div>
-        <MipList rows={rows} photos={photos} />
-        <p className="text-xs leading-relaxed text-muted-foreground">Improvement factor = (starting Handicap Index + 12) ÷ (ending Handicap Index + 12), comparing the first and last index revisions of the season; the highest factor is the Most Improved Player. A minus change means the index came down. Only members on the BAGG roster are listed.</p>
+        <MipList season={season} rows={rows} photos={photos} trends={trends} />
+        <p className="text-xs leading-relaxed text-muted-foreground">Improvement factor = (starting Handicap Index + 12) ÷ (ending Handicap Index + 12), comparing the first and last index revisions of the season; the highest factor is the Most Improved Player. A minus change means the index came down. Only golfers who were BAGG members that season are listed.</p>
+        {highlights.length > 0 || trends.values().next().value?.movement ? <p className="text-xs leading-relaxed text-muted-foreground">Under each name: places gained or lost against the {season - 1} ranking, and the index change from the start of the member’s first listed season in a row to the end of {season}. “Improved years running” counts seasons in a row with an index that came down.</p> : null}
         <p className="text-xs leading-relaxed text-muted-foreground">{note}</p>
       </div>
     </section>

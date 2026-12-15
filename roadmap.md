@@ -51,3 +51,5 @@
 - [x] Most Improved Player tab on Standings with the 2026 NCGA report (53 roster members; Amer Akhtar left out as a non-member; PDF not published), editable under Manage site.
 
 - [x] Standings: year choice first, then Player of the Year / Most Improved Player; defaults to the latest year and POY; short note for years without MIP data. Checked on desktop and phone.
+
+- [x] Most Improved Player for 2024 (54 golfers) and 2025 (51), with year-over-year notes per player and season highlight cards; checked on desktop and phone.

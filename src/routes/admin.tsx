@@ -139,7 +139,7 @@ const STANDINGS_FIELDS: Field[] = [
 
 const MIP_FIELDS: Field[] = [
   { name: "season", label: "Season", type: "number", required: true },
-  { name: "player_name", label: "Player", type: "text", required: true, help: "Add only golfers who are on the BAGG roster, spelled as on the Members page so their photo shows." },
+  { name: "player_name", label: "Player", type: "text", required: true, help: "Add only golfers who were BAGG members that season, spelled the same every year (and as on the Members page) so their photo and year-over-year notes show." },
   { name: "start_index", label: "Starting Handicap Index", type: "number", step: "0.1", required: true },
   { name: "end_index", label: "Ending Handicap Index", type: "number", step: "0.1", required: true },
 ];
