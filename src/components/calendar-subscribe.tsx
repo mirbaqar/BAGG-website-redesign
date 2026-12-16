@@ -41,7 +41,7 @@ export function CalendarSubscribe() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="shrink-0">
           <CalendarDays aria-hidden="true" />
-          Subscribe
+          Sync with my Calendar
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
