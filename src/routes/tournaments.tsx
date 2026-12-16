@@ -123,9 +123,8 @@ function TournamentsPage() {
           </div>
           {tentativeSeason ? (
             <p className="mt-4 rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-foreground/85">
-              The {season} calendar is tentative: dates, courses and tee times may still change. A
-              Register button appears on each tournament as soon as its registration opens on
-              BlueGolf.
+              Entries marked Tentative on the {season} calendar may still change. A Register button
+              appears on each tournament as soon as its registration opens on BlueGolf.
             </p>
           ) : null}
           {seasonEvents.length > 0 ? (
