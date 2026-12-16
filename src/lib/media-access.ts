@@ -13,9 +13,11 @@ export function allowedMediaPaths(requested: string[], published: { path: string
   return [...new Set(requested)].filter((path) => allowed.has(path));
 }
 
-/** Signed links are short-lived so a withdrawn photo or a removed organizer loses access quickly. */
+/**
+ * Visitor links are short-lived, and a replaced or removed photo's file is deleted so its old links stop at once.
+ * Organizer previews of unpublished uploads use no link at all: the file is fetched with the organizer's session.
+ */
 export const PUBLIC_LINK_SECONDS = 60 * 60;
-export const ORGANIZER_LINK_SECONDS = 10 * 60;
 
 /** A stored value is either a ready-to-use link or the path of an uploaded file. */
 export function isDirectUrl(value: string): boolean {
@@ -25,4 +27,10 @@ export function isDirectUrl(value: string): boolean {
 /** The uploaded files among stored values, so deleting content also deletes its files. */
 export function uploadedFilePaths(values: unknown[]): string[] {
   return [...new Set(values.filter((v): v is string => typeof v === "string" && v !== "" && !isDirectUrl(v)))];
+}
+
+/** Uploads that nothing on the site points at any more; a file still in use elsewhere (such as an album cover) is kept. */
+export function unusedUploads(candidates: unknown[], stillUsed: Iterable<string | null>): string[] {
+  const used = new Set(stillUsed);
+  return uploadedFilePaths(candidates).filter((path) => !used.has(path));
 }

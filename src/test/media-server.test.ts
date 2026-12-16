@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn(), sign: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { storage: { from: () => ({ createSignedUrls: mocks.sign }) } } }));
 
-import { ORGANIZER_LINK_SECONDS, PUBLIC_LINK_SECONDS, uploadedFilePaths } from "@/lib/media-access";
+import { PUBLIC_LINK_SECONDS, unusedUploads, uploadedFilePaths } from "@/lib/media-access";
 import { signPublishedPaths } from "@/lib/media.server";
 
 describe("Public media signer", () => {
@@ -22,9 +22,12 @@ describe("Public media signer", () => {
     expect(mocks.sign).toHaveBeenCalledWith(["albums/public.jpg"], 3600);
   });
 
-  it("keeps photo links short-lived: one hour for visitors, ten minutes for organizer previews", () => {
+  it("keeps visitor photo links to one hour", () => {
     expect(PUBLIC_LINK_SECONDS).toBe(3600);
-    expect(ORGANIZER_LINK_SECONDS).toBe(600);
+  });
+
+  it("deletes a replaced photo's file unless something else still uses it", () => {
+    expect(unusedUploads(["honors/old.jpg", "albums/cover.jpg", "https://example.test/x.jpg", null], ["albums/cover.jpg", null])).toEqual(["honors/old.jpg"]);
   });
 
   it("deletes only uploaded files with removed content, never outside links", () => {

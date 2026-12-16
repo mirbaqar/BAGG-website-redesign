@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { MEDIA_BUCKET } from "@/lib/media";
+import { MEDIA_BUCKET, removeUnusedUploads } from "@/lib/media";
 import { uploadedFilePaths } from "@/lib/media-access";
 
 import { ResourceForm, toFormValues, toRowValues, type Field, type FormValues } from "./resource-form";
@@ -75,6 +75,11 @@ export function ResourceManager({
           ? await db.from(table).update(row).eq("id", editing.id)
           : await db.from(table).insert(row);
       if (result.error) throw new Error(result.error.message);
+      // A replaced or cleared photo takes its old file with it, so links to it stop working at once.
+      if (editing && editing !== "new") {
+        const previous = editing;
+        await removeUnusedUploads(fields.filter((f) => f.type === "image" && previous[f.name] !== row[f.name]).map((f) => previous[f.name]));
+      }
     },
     onSuccess: async () => {
       toast.success("Saved. The site is updated.");

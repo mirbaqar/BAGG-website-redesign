@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-import { isDirectUrl, ORGANIZER_LINK_SECONDS } from "./media-access";
+import { isDirectUrl, unusedUploads, uploadedFilePaths } from "./media-access";
 import { signPublishedMedia } from "./media.functions";
 
 export { isDirectUrl };
@@ -19,17 +19,39 @@ export async function signPaths(paths: string[]): Promise<Map<string, string>> {
   if (remaining.length === 0) return out;
   const { data: session } = await supabase.auth.getSession();
   if (!session.session) return out;
-  // Organizer previews keep using the authenticated Storage API; its policies
-  // reject ordinary signed-in users and cannot be bypassed by client state.
-  const { data, error } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(remaining, ORGANIZER_LINK_SECONDS);
-  if (error) {
-    console.error("Could not load club media", error.message);
-    return out;
-  }
-  for (const item of data) {
-    if (item.path && item.signedUrl) out.set(item.path, item.signedUrl);
-  }
+  if (typeof window === "undefined") return out;
+  // Organizer previews of unpublished uploads are fetched with the organizer's own session, so
+  // no shareable link exists: storage checks the organizer role on every request.
+  await Promise.all(remaining.map(async (path) => {
+    const { data, error } = await supabase.storage.from(MEDIA_BUCKET).download(path);
+    if (error) console.error("Could not load club media", error.message);
+    else out.set(path, URL.createObjectURL(data));
+  }));
   return out;
+}
+
+/**
+ * Deletes uploaded files that content stopped using (a replaced or removed photo), so links
+ * already handed out stop working at once. A file still used elsewhere is kept, and nothing
+ * is deleted when that cannot be checked.
+ */
+export async function removeUnusedUploads(candidates: unknown[]): Promise<void> {
+  const paths = uploadedFilePaths(candidates);
+  for (let offset = 0; offset < paths.length; offset += 100) {
+    const batch = paths.slice(offset, offset + 100);
+    const [published, posters] = await Promise.all([
+      supabase.rpc("published_media_paths", { requested_paths: batch }),
+      supabase.from("media_items").select("poster").in("poster", batch),
+    ]);
+    if (published.error || posters.error) {
+      console.error("Could not check which uploads are still in use");
+      continue;
+    }
+    const unused = unusedUploads(batch, [...published.data.map((row) => row.path), ...posters.data.map((row) => row.poster)]);
+    if (unused.length === 0) continue;
+    const { error } = await supabase.storage.from(MEDIA_BUCKET).remove(unused);
+    if (error) console.error("Could not delete replaced uploads", error.message);
+  }
 }
 
 /** Replaces uploaded-file paths in the given columns with viewable links. */

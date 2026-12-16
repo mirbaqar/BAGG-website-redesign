@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { isDirectUrl, MEDIA_BUCKET, resolveMedia } from "@/lib/media";
+import { removeUnusedUploads, resolveMedia } from "@/lib/media";
 
 import { uploadMedia } from "./resource-form";
 
@@ -104,7 +104,8 @@ function AlbumMedia({ albumId }: { albumId: string }) {
     mutationFn: async (item: Item) => {
       const { error } = await supabase.from("media_items").delete().eq("id", item.id);
       if (error) throw new Error(error.message);
-      if (!isDirectUrl(item.path)) await supabase.storage.from(MEDIA_BUCKET).remove([item.path]);
+      // Keeps the file while the album cover still uses it.
+      await removeUnusedUploads([item.path]);
     },
     onSuccess: refresh,
     onError: () => toast.error("That couldn't be removed."),
