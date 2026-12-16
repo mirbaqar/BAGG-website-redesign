@@ -7,7 +7,7 @@
 - [x] Member-first pages: home, tournaments, standings, photos & videos, news, about
 - [x] Organizer sign-in and "Manage site" screens (bagg.finance@gmail.com is on the organizer list)
 - [x] Checked on desktop and phone sizes
-- [ ] Waiting on the club: 2027 tournament dates and BlueGolf links, entered under Manage site
+- [ ] Waiting on the club: BlueGolf registration links, entered under Manage site
 - [ ] Waiting on the club: confirm BlueGolf pages display inside the site for members (showed "403 Forbidden" from the test environment)
 
 - [x] Copy verified 2026 POY standings and player results into Lovable Cloud.
@@ -18,7 +18,7 @@
 
 - [x] Club Guidelines: replace Club News with a searchable handbook and bylaws page; announcements stay on the home page; guidelines readable by everyone.
 
-- [x] 2027 tentative calendar (no costs), course logos, both Tour Championship options, awards/Azadi/CC Cup labelled, registration link spot on Home.
+- [x] 2027 calendar (no costs), course logos, Tour Championship finalized at Yocha Dehe on November 14; all non-BAGG events no longer tentative; awards and event-type labels retained.
 - [ ] Waiting on the club: Del Monte logo (its site blocks downloads), BlueGolf registration links per tournament.
 
 - [x] Trial gallery: three themed albums with 22 captioned photos and videos from the old BAGG gallery; videos show a preview image.
