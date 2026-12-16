@@ -23,6 +23,7 @@ import { Route as StandingsRouteImport } from './routes/standings'
 import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as GalleryIndexRouteImport } from './routes/gallery.index'
 import { Route as GalleryAlbumIdRouteImport } from './routes/gallery.$albumId'
+import { Route as ApiPublicCalendarTournamentsDoticsRouteImport } from './routes/api/public/calendar/tournaments[.]ics'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,12 @@ const GalleryAlbumIdRoute = GalleryAlbumIdRouteImport.update({
   path: '/gallery/$albumId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCalendarTournamentsDoticsRoute =
+  ApiPublicCalendarTournamentsDoticsRouteImport.update({
+    id: '/api/public/calendar/tournaments.ics',
+    path: '/api/public/calendar/tournaments.ics',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/tournaments': typeof TournamentsRoute
   '/gallery/$albumId': typeof GalleryAlbumIdRoute
   '/gallery/': typeof GalleryIndexRoute
+  '/api/public/calendar/tournaments.ics': typeof ApiPublicCalendarTournamentsDoticsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +134,7 @@ export interface FileRoutesByTo {
   '/tournaments': typeof TournamentsRoute
   '/gallery/$albumId': typeof GalleryAlbumIdRoute
   '/gallery': typeof GalleryIndexRoute
+  '/api/public/calendar/tournaments.ics': typeof ApiPublicCalendarTournamentsDoticsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +152,7 @@ export interface FileRoutesById {
   '/tournaments': typeof TournamentsRoute
   '/gallery/$albumId': typeof GalleryAlbumIdRoute
   '/gallery/': typeof GalleryIndexRoute
+  '/api/public/calendar/tournaments.ics': typeof ApiPublicCalendarTournamentsDoticsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/tournaments'
     | '/gallery/$albumId'
     | '/gallery/'
+    | '/api/public/calendar/tournaments.ics'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/tournaments'
     | '/gallery/$albumId'
     | '/gallery'
+    | '/api/public/calendar/tournaments.ics'
   id:
     | '__root__'
     | '/'
@@ -193,6 +205,7 @@ export interface FileRouteTypes {
     | '/tournaments'
     | '/gallery/$albumId'
     | '/gallery/'
+    | '/api/public/calendar/tournaments.ics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +223,7 @@ export interface RootRouteChildren {
   TournamentsRoute: typeof TournamentsRoute
   GalleryAlbumIdRoute: typeof GalleryAlbumIdRoute
   GalleryIndexRoute: typeof GalleryIndexRoute
+  ApiPublicCalendarTournamentsDoticsRoute: typeof ApiPublicCalendarTournamentsDoticsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GalleryAlbumIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar/tournaments.ics': {
+      id: '/api/public/calendar/tournaments.ics'
+      path: '/api/public/calendar/tournaments.ics'
+      fullPath: '/api/public/calendar/tournaments.ics'
+      preLoaderRoute: typeof ApiPublicCalendarTournamentsDoticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -330,6 +351,8 @@ const rootRouteChildren: RootRouteChildren = {
   TournamentsRoute: TournamentsRoute,
   GalleryAlbumIdRoute: GalleryAlbumIdRoute,
   GalleryIndexRoute: GalleryIndexRoute,
+  ApiPublicCalendarTournamentsDoticsRoute:
+    ApiPublicCalendarTournamentsDoticsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

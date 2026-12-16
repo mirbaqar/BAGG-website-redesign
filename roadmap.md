@@ -53,3 +53,5 @@
 - [x] Standings: year choice first, then Player of the Year / Most Improved Player; defaults to the latest year and POY; short note for years without MIP data. Checked on desktop and phone.
 
 - [x] Most Improved Player for 2024 (54 golfers) and 2025 (51), with year-over-year notes per player and season highlight cards; checked on desktop and phone.
+
+- [x] Add a self-updating public tournament-calendar subscription with Apple, Google and Outlook setup guidance; verify feed content and desktop/phone controls.
