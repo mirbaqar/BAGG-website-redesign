@@ -8,10 +8,12 @@ describe("course logos", () => {
     expect(courseLogo("PoppyRidge")).toContain("course-poppy-ridge");
     expect(courseLogo("Coyote Creek GC (Tournament)")).toContain("course-coyote");
     expect(courseLogo("Silverado Resort – North")).toContain("course-silverado");
+    expect(courseLogo("Del Monte GC")).toContain("course-del-monte");
+    expect(courseLogo("DelMonte Golf Course")).toContain("course-del-monte");
   });
 
   it("has no logo for a course we have not collected or an empty name", () => {
-    expect(courseLogo("Del Monte GC")).toBeNull();
+    expect(courseLogo("Unknown Golf Course")).toBeNull();
     expect(courseLogo("")).toBeNull();
   });
 });

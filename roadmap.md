@@ -19,7 +19,8 @@
 - [x] Club Guidelines: replace Club News with a searchable handbook and bylaws page; announcements stay on the home page; guidelines readable by everyone.
 
 - [x] 2027 calendar (no costs), course logos, Tour Championship finalized at Yocha Dehe on November 14; all non-BAGG events no longer tentative; awards and event-type labels retained.
-- [ ] Waiting on the club: Del Monte logo (its site blocks downloads), BlueGolf registration links per tournament.
+- [x] Add the supplied Del Monte course logo to the shared course-name matching used on tournament displays.
+- [ ] Waiting on the club: BlueGolf registration links per tournament.
 
 - [x] Trial gallery: three themed albums with 22 captioned photos and videos from the old BAGG gallery; videos show a preview image.
 - [ ] Waiting on the club: feedback on the trial albums before bringing over the remaining ~140 old-gallery items.

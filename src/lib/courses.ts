@@ -1,4 +1,5 @@
 import coyote from "@/assets/course-coyote.png.asset.json";
+import delMonte from "@/assets/course-del-monte.png.asset.json";
 import poppyHills from "@/assets/course-poppy-hills.png.asset.json";
 import poppyRidge from "@/assets/course-poppy-ridge.png.asset.json";
 import presidio from "@/assets/course-presidio.png.asset.json";
@@ -17,6 +18,7 @@ const COURSE_LOGOS: readonly { match: string; url: string }[] = [
   { match: "poppy hills", url: poppyHills.url },
   { match: "poppy ridge", url: poppyRidge.url },
   { match: "coyote", url: coyote.url },
+  { match: "del monte", url: delMonte.url },
   { match: "wente", url: wente.url },
   { match: "yocha", url: yochaDehe.url },
 ];
