@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy } from "lucide-react";
+import { BookOpen, CalendarDays, ExternalLink, Images, MapPin, Megaphone, Trophy, UserPlus } from "lucide-react";
 
 import hero from "@/assets/bagg-group-wide.jpg.asset.json";
 import { AnnouncementCard } from "@/components/announcement-card";
@@ -211,6 +211,12 @@ function HomePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button asChild>
+                <Link to="/join">
+                  <UserPlus aria-hidden="true" />
+                  Join BAGG
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
                 <Link to="/about">About the club</Link>
               </Button>
               <Button asChild variant="outline">

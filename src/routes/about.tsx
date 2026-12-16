@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Mail, UserPlus } from "lucide-react";
+import { BookOpen, Mail } from "lucide-react";
 
 import groupPhoto from "@/assets/bagg-group-carts.jpg.asset.json";
 import { RouteError, RouteNotFound } from "@/components/route-states";
@@ -50,12 +50,6 @@ function AboutPage() {
             with registration, live scoring, results and Player of the Year points handled through BlueGolf.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-              <Button asChild>
-                <Link to="/join">
-                  <UserPlus aria-hidden="true" />
-                  Join BAGG
-                </Link>
-              </Button>
             <Button asChild variant="outline">
               <Link to="/guidelines">
                 <BookOpen aria-hidden="true" />
