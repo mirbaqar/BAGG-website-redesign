@@ -2,12 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDays, ExternalLink, Globe2, Images, MapPin, PartyPopper, Trophy } from "lucide-react";
 
 import { CourseLogo } from "@/components/course-logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WinnersList } from "@/components/winners-list";
 import { formatDate } from "@/lib/dates";
 import type { Tournament } from "@/lib/queries";
-import { KIND_LABEL, STATUS_LABEL, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
+import { KIND_LABEL, tournamentAction, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
 
 export function TournamentCard({
   tournament: t,
@@ -48,11 +47,11 @@ export function TournamentCard({
       {outside ? <Globe2 className="size-3.5" aria-hidden="true" /> : clubEvent ? <PartyPopper className="size-3.5" aria-hidden="true" /> : null}{kindLabel}
     </span>
   ) : null;
-  const resultsUrl = t.results_url ?? t.bluegolf_url;
+  const action = tournamentAction(t, today);
   return (
     <article data-testid="tournament-card" className={`overflow-hidden rounded-xl border shadow-card ${cardTone}`}>
       <div className="grid sm:grid-cols-[6.5rem_minmax(0,1fr)]">
-        <div data-testid="tournament-date" className={`flex items-center gap-3 px-4 py-2.5 sm:flex-col sm:items-center sm:justify-start sm:gap-1 sm:px-2 sm:py-4 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
+        <div data-testid="tournament-date" className={`flex items-center gap-3 px-4 py-2 sm:flex-col sm:items-center sm:justify-start sm:gap-0.5 sm:px-2 sm:py-3 sm:text-center ${outside ? "bg-outside-event/10" : major ? "bg-gold/25" : clubEvent ? "bg-club-event/15" : "bg-secondary"}`}>
           <span className="text-sm font-bold leading-snug text-foreground">
             {endDate ? `${formatDate(t.event_date, { weekday: "short" })}${joiner}${formatDate(endDate, { weekday: "short" })}` : formatDate(t.event_date, { weekday: "long" })}
           </span>
@@ -63,51 +62,53 @@ export function TournamentCard({
             {endDate ? `${formatDate(t.event_date, { day: "numeric" })}–${formatDate(endDate, { day: "numeric" })}` : formatDate(t.event_date, { day: "numeric" })}
           </span>
         </div>
-        <div className="min-w-0 px-4 py-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={done ? "secondary" : "default"} className={status === "registration_open" ? "bg-gold text-gold-foreground" : ""}>
-                {STATUS_LABEL[status]}
-              </Badge>
-              {eventBadge}
-              {!done && t.tentative ? (
-                <span className="rounded-full border border-gold/60 bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-foreground/80">Tentative</span>
-              ) : null}
-            </div>
-            {albumId || (done && resultsUrl) ? (
-              <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
-                {done && resultsUrl ? (
-                  <a href={resultsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                    Results <ExternalLink className="size-3.5" aria-hidden="true" />
-                    <span className="sr-only">for {t.name} on BlueGolf</span>
-                  </a>
-                ) : null}
-                {albumId ? (
-                  <Link to="/gallery/$albumId" params={{ albumId }} className="inline-flex items-center gap-1 text-primary hover:underline">
-                    <Images className="size-4" aria-hidden="true" /> Photos
-                    <span className="sr-only">for {t.name}</span>
-                  </Link>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-          <div data-testid="tournament-heading" className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <div className="min-w-0 px-4 py-3">
+          <div data-testid="tournament-heading" className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="min-w-0">
-              <h3 className="text-lg font-semibold leading-snug">{t.name}</h3>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h3 className="min-w-0 text-lg font-semibold leading-snug">{t.name}</h3>
+                {eventBadge}
+                {!done && t.tentative ? (
+                  <span className="rounded-full border border-gold/60 bg-gold/10 px-2.5 py-0.5 text-xs font-medium text-foreground/80">Tentative</span>
+                ) : null}
+                {action.href ? (
+                  <Button asChild variant="secondary" size="sm" className="h-7 gap-1.5 bg-primary/10 text-primary shadow-none hover:bg-primary/20">
+                    <a href={action.href} target="_blank" rel="noreferrer" aria-label={`${action.label} for ${t.name}`}>
+                      {action.label}<ExternalLink aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : (
+                  <Button disabled variant="secondary" size="sm" className="h-7 bg-primary/5 text-primary/70 shadow-none disabled:opacity-100" title={action.label === "Results" ? "Results link not available yet" : "Registration link not available yet"}>
+                    {action.label}
+                  </Button>
+                )}
+              </div>
               {t.course || t.city ? (
                 <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
                   <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 font-bold text-foreground">{[t.course, t.city].filter(Boolean).join(", ")}</span>
                 </p>
               ) : null}
-              {t.format ? <p className="mt-1 text-xs text-muted-foreground">{t.format}</p> : null}
+              {t.format || (!done && !days.length && t.details) ? (
+                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
+                  {[t.format, !done && !days.length ? t.details : null].filter(Boolean).join(" · ")}
+                </p>
+              ) : null}
             </div>
-            {t.course ? <CourseLogo course={t.course} className="h-11 w-16 p-1" /> : null}
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              {t.course ? <CourseLogo course={t.course} className="h-11 w-16 p-1" /> : null}
+              {albumId ? (
+                <Link to="/gallery/$albumId" params={{ albumId }} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                  <Images className="size-3.5" aria-hidden="true" /> Photos
+                  <span className="sr-only">for {t.name}</span>
+                </Link>
+              ) : null}
+            </div>
           </div>
           {done ? (
             <>
               {t.winners || t.recap ? (
-                <div className="mt-3 border-t border-border/60 pt-0.5">
+                <div className="mt-2 border-t border-border/60 pt-0.5">
                   {t.winners ? <WinnersList winners={t.winners} /> : null}
                   {t.recap ? <p className="mt-2 whitespace-pre-line text-sm text-foreground/80">{t.recap}</p> : null}
                 </div>
@@ -122,7 +123,7 @@ export function TournamentCard({
                 </p>
               ) : null}
               {days.length ? (
-                <div role="group" aria-label={`${t.name} tournament days`} className="mt-3 divide-y divide-gold/30 overflow-hidden rounded-lg border border-gold/40 bg-card/70">
+                <div role="group" aria-label={`${t.name} tournament days`} className="mt-2 divide-y divide-gold/30 overflow-hidden rounded-lg border border-gold/40 bg-card/70">
                   {days.map((day) => (
                     <div key={day.date} className="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
                       <div>
@@ -137,18 +138,6 @@ export function TournamentCard({
                     </div>
                   ))}
                 </div>
-              ) : t.details ? <p className="mt-2 whitespace-pre-line text-sm text-foreground/80">{t.details}</p> : null}
-              {t.bluegolf_url ? (
-                <div className="mt-3">
-                  <Button asChild size="sm" className={status === "registration_open" ? "bg-gold text-gold-foreground hover:bg-gold/90" : ""}>
-                    <a href={t.bluegolf_url} target="_blank" rel="noreferrer">
-                      {status === "registration_open" ? "Register on BlueGolf" : status === "today" ? "Live scoring on BlueGolf" : "View on BlueGolf"}
-                      <ExternalLink aria-hidden="true" />
-                    </a>
-                  </Button>
-                </div>
-              ) : t.kind === "tournament" ? (
-                <p className="mt-3 text-xs text-muted-foreground">Registration not open yet. The BlueGolf link will appear here.</p>
               ) : null}
             </>
           )}

@@ -70,7 +70,6 @@ function TournamentsPage() {
     seasons.find((year) => year === defaultSeason) ??
     currentYear;
   const seasonEvents = byDate.filter((t) => yearOf(t.event_date) === season);
-  const upcomingSeason = seasonEvents.some((t) => t.event_date >= today);
   const tentativeSeason = seasonEvents.some((t) => t.tentative && t.event_date >= today);
   const lastUpdated = tournaments
     .map((t) => t.updated_at)
@@ -128,7 +127,7 @@ function TournamentsPage() {
             </p>
           ) : null}
           {seasonEvents.length > 0 ? (
-            <div className={upcomingSeason ? "mt-4 space-y-4" : "mt-4 space-y-2.5"}>
+            <div className="mt-4 space-y-2">
               {seasonEvents.map((t) => (
                 <TournamentCard key={t.id} tournament={t} today={today} albumId={albumFor(t.id)} />
               ))}

@@ -23,6 +23,19 @@ export function tournamentStatus(t: TournamentDates, today: string): TournamentS
   return "upcoming";
 }
 
+/** Title action is driven by published links; past events never invite registration. */
+export function tournamentAction(
+  t: { event_date: string; bluegolf_url: string | null; results_url: string | null },
+  today: string,
+): { label: "Register" | "Registration Not Open" | "Results"; href: string | null } {
+  if (t.event_date < today || t.results_url) {
+    return { label: "Results", href: t.results_url || t.bluegolf_url || null };
+  }
+  return t.bluegolf_url
+    ? { label: "Register", href: t.bluegolf_url }
+    : { label: "Registration Not Open", href: null };
+}
+
 export const STATUS_LABEL: Record<TournamentStatus, string> = {
   completed: "Completed",
   today: "Playing today",

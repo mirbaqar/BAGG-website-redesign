@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { nextTournament, pastTournaments, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
+import { nextTournament, pastTournaments, tournamentAction, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
 
 const base = { registration_deadline: null, bluegolf_url: "https://bluegolf.example/event" };
+
+describe("tournament title action", () => {
+  const future = { event_date: "2027-03-20", bluegolf_url: null, results_url: null };
+  it("keeps registration inactive until an organizer enters a link", () => {
+    expect(tournamentAction(future, "2026-12-16")).toEqual({ label: "Registration Not Open", href: null });
+  });
+  it("activates registration when a link is entered", () => {
+    expect(tournamentAction({ ...future, bluegolf_url: base.bluegolf_url }, "2026-12-16")).toEqual({ label: "Register", href: base.bluegolf_url });
+  });
+  it("uses results as soon as a results link exists, even before the event", () => {
+    expect(tournamentAction({ ...future, bluegolf_url: base.bluegolf_url, results_url: "https://bluegolf.example/results" }, "2026-12-16")).toEqual({ label: "Results", href: "https://bluegolf.example/results" });
+  });
+  it("switches past events to Results with the existing BlueGolf link as fallback", () => {
+    expect(tournamentAction({ ...future, bluegolf_url: base.bluegolf_url }, "2027-03-21")).toEqual({ label: "Results", href: base.bluegolf_url });
+  });
+  it("does not invent a results link for a past event without one", () => {
+    expect(tournamentAction(future, "2027-03-21")).toEqual({ label: "Results", href: null });
+  });
+  it("does not switch to Results before the day of play has passed", () => {
+    expect(tournamentAction({ ...future, bluegolf_url: base.bluegolf_url }, "2027-03-20")).toEqual({ label: "Register", href: base.bluegolf_url });
+  });
+});
 
 describe("two-day Major display", () => {
   it("lists both Coyote Creek days with their respective courses and tee times", () => {

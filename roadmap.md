@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Compact tournament cards: title-row badges and registration/results action, no Coming up badge, smaller card gaps; preserve logos, photos and round details.
+
 - [x] Add a verified, light-hearted 2026 season recap to Home Announcements, pinned with Read more / Show less; check desktop and phone.
 
 - [x] Verified and resolved the three remaining award and storage findings; preserved the interface and original content.
