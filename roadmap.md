@@ -19,7 +19,7 @@
 - [x] Club Guidelines: replace Club News with a searchable handbook and bylaws page; announcements stay on the home page; guidelines readable by everyone.
 
 - [x] 2027 tentative calendar (no costs), course logos, both Tour Championship options, awards/Azadi/CC Cup labelled, registration link spot on Home.
-- [ ] Waiting on the club: Del Monte logo (its site blocks downloads), BlueGolf registration links per tournament, final Tour Championship date.
+- [ ] Waiting on the club: Del Monte logo (its site blocks downloads), BlueGolf registration links per tournament.
 
 - [x] Trial gallery: three themed albums with 22 captioned photos and videos from the old BAGG gallery; videos show a preview image.
 - [ ] Waiting on the club: feedback on the trial albums before bringing over the remaining ~140 old-gallery items.
