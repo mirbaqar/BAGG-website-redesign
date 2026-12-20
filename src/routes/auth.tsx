@@ -1,4 +1,3 @@
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -39,7 +38,7 @@ function AuthPage() {
     if (auth.ready && auth.isSignedIn && auth.roleChecked) void navigate({ to: auth.isOrganizer ? "/admin" : "/members" });
   }, [auth.ready, auth.isSignedIn, auth.roleChecked, auth.isOrganizer, navigate]);
 
-  async function oauth(provider: "google" | "lovable") {
+  async function oauth(provider: "google") {
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
     if (result.error) toast.error("Sign-in didn't go through. Please try again.");
   }
@@ -92,10 +91,6 @@ function AuthPage() {
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
           </svg>
           Continue with Google
-        </Button>
-        <Button type="button" variant="outline" onClick={() => void oauth("lovable")} className="h-11 w-full gap-[10px]">
-          <LovableMark className="!size-[18px]" />
-          Continue with Lovable
         </Button>
       </div>
 
