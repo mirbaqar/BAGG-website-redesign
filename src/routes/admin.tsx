@@ -67,6 +67,7 @@ const TOURNAMENT_FIELDS: Field[] = [
   { name: "course", label: "Course", type: "text", help: "A course logo shows automatically for courses we have one for." },
   { name: "city", label: "City", type: "text" },
   { name: "format", label: "Format", type: "text", placeholder: "Stroke play, Stableford, two-man scramble…" },
+  { name: "fee", label: "Estimated fee", type: "text", placeholder: "175, or 105 / 130 for a two-day event", help: "Shows as “Est. $175” on the card, one value per day for a two-day event. Leave blank, or write TBD, to show no fee." },
   { name: "registration_deadline", label: "Register by", type: "date", help: "Registration shows as closed after this day." },
   { name: "bluegolf_url", label: "BlueGolf tournament link", type: "url", help: "Paste the link when registration opens on BlueGolf: the Register button then appears on the home page and the schedule. Also used for Live scoring and Results." },
   { name: "details", label: "Details for players", type: "textarea" },

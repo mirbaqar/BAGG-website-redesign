@@ -489,6 +489,7 @@ export type Database = {
           created_at: string
           details: string
           event_date: string
+          fee: string | null
           format: string
           id: string
           kind: string
@@ -509,6 +510,7 @@ export type Database = {
           created_at?: string
           details?: string
           event_date: string
+          fee?: string | null
           format?: string
           id?: string
           kind?: string
@@ -528,6 +530,7 @@ export type Database = {
           created_at?: string
           details?: string
           event_date?: string
+          fee?: string | null
           format?: string
           id?: string
           kind?: string

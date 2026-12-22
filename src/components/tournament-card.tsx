@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { WinnersList } from "@/components/winners-list";
 import { formatDate } from "@/lib/dates";
 import type { Tournament } from "@/lib/queries";
-import { KIND_LABEL, tournamentAction, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
+import { KIND_LABEL, tournamentAction, tournamentDays, tournamentEndDate, tournamentFees, tournamentStatus } from "@/lib/tournaments";
 
 export function TournamentCard({
   tournament: t,
@@ -20,6 +20,9 @@ export function TournamentCard({
   const status = tournamentStatus(t, today);
   const done = status === "completed";
   const days = tournamentDays(t);
+  const fees = tournamentFees(t);
+  const notes = [t.format, !done && !days.length ? t.details : null].filter(Boolean).join(" · ");
+  const feeLabel = fees.length === 1 && fees[0] ? `${notes ? " · " : ""}Est. $${fees[0]}` : null;
   const endDate = days[1]?.date ?? tournamentEndDate(t);
   const dayCount = endDate ? Number(endDate.slice(8)) - Number(t.event_date.slice(8)) + 1 : 1;
   const joiner = dayCount > 2 ? " – " : " & ";
@@ -89,9 +92,10 @@ export function TournamentCard({
                   <span className="min-w-0 font-bold text-foreground">{[t.course, t.city].filter(Boolean).join(", ")}</span>
                 </p>
               ) : null}
-              {t.format || (!done && !days.length && t.details) ? (
+              {notes || feeLabel ? (
                 <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
-                  {[t.format, !done && !days.length ? t.details : null].filter(Boolean).join(" · ")}
+                  {notes}
+                  {feeLabel ? <span className="font-semibold whitespace-nowrap text-foreground">{feeLabel}</span> : null}
                 </p>
               ) : null}
             </div>
@@ -124,19 +128,23 @@ export function TournamentCard({
               ) : null}
               {days.length ? (
                 <div role="group" aria-label={`${t.name} tournament days`} className="mt-2 divide-y divide-gold/30 overflow-hidden rounded-lg border border-gold/40 bg-card/70">
-                  {days.map((day) => (
-                    <div key={day.date} className="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
-                        <p className="text-base font-bold text-foreground">{formatDate(day.date, { weekday: "long" })}</p>
-                        <p className="text-sm font-bold text-primary">{formatDate(day.date, { month: "long", day: "numeric" })}</p>
+                  {days.map((day) => {
+                    const dayFee = fees.length === days.length ? fees[day.day - 1] : undefined;
+                    return (
+                      <div key={day.date} className="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Day {day.day}</p>
+                          <p className="text-base font-bold text-foreground">{formatDate(day.date, { weekday: "long" })}</p>
+                          <p className="text-sm font-bold text-primary">{formatDate(day.date, { month: "long", day: "numeric" })}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-foreground">{day.course}</p>
+                          <p className="text-sm text-muted-foreground">First tee {day.teeTime}{day.tentativeTeeTime ? " (tentative)" : ""}</p>
+                          {dayFee ? <p className="whitespace-nowrap text-sm font-semibold text-foreground">Est. ${dayFee}</p> : null}
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-bold text-foreground">{day.course}</p>
-                        <p className="text-sm text-muted-foreground">First tee {day.teeTime}{day.tentativeTeeTime ? " (tentative)" : ""}</p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : null}
             </>

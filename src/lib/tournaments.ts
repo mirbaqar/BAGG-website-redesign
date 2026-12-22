@@ -81,6 +81,18 @@ export function tournamentEndDate(t: { event_date: string; details: string | nul
   return `${t.event_date.slice(0, 8)}${String(end).padStart(2, "0")}`;
 }
 
+/**
+ * Estimated fees stored as whole dollars, one per day separated by "/"
+ * ("175" for a single round, "105 / 130" for a two-day event).
+ * A blank field, "TBD", or anything that is not a number shows no fee.
+ */
+export function tournamentFees(t: { fee: string | null }): string[] {
+  return (t.fee ?? "")
+    .split("/")
+    .map((part) => part.replace(/^\s*\$\s*/, "").trim())
+    .filter((part) => /^\d[\d,]*$/.test(part));
+}
+
 /** The soonest BAGG tournament that is today or later; club and non-BAGG events are skipped. */
 export function nextTournament<T extends { event_date: string; kind?: string }>(list: T[], today: string): T | null {
   const upcoming = list.filter((t) => t.event_date >= today && (t.kind ?? "tournament") === "tournament");

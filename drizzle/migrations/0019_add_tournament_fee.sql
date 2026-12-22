@@ -1,0 +1,2 @@
+ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS fee text;
+COMMENT ON COLUMN public.tournaments.fee IS 'Estimated fee in whole dollars; one value per day separated by / for multi-day events. Blank or non-numeric means no fee is shown.';

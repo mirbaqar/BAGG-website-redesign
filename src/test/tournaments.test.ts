@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextTournament, pastTournaments, tournamentAction, tournamentDays, tournamentEndDate, tournamentStatus } from "@/lib/tournaments";
+import { nextTournament, pastTournaments, tournamentAction, tournamentDays, tournamentEndDate, tournamentFees, tournamentStatus } from "@/lib/tournaments";
 
 const base = { registration_deadline: null, bluegolf_url: "https://bluegolf.example/event" };
 
@@ -130,5 +130,21 @@ describe("results display", () => {
     expect(splitScore("+10 (154)")).toEqual({ main: "+10", strokes: "154", note: "" });
     expect(splitScore("E (72), tie-break")).toEqual({ main: "E", strokes: "72", note: "tie-break" });
     expect(splitScore("13 pts")).toEqual({ main: "13 pts", strokes: "", note: "" });
+  });
+});
+
+describe("tournament fees", () => {
+  it("shows one estimated fee for a single-day event", () => {
+    expect(tournamentFees({ fee: "175" })).toEqual(["175"]);
+  });
+
+  it("splits a two-day event into one fee per day", () => {
+    expect(tournamentFees({ fee: "105 / 130" })).toEqual(["105", "130"]);
+  });
+
+  it("shows no fee when the field is blank, TBD, or not a number", () => {
+    expect(tournamentFees({ fee: null })).toEqual([]);
+    expect(tournamentFees({ fee: "" })).toEqual([]);
+    expect(tournamentFees({ fee: "TBD" })).toEqual([]);
   });
 });
