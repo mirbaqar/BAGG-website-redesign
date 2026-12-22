@@ -22,7 +22,11 @@ export function AnnouncementCard({ post }: { post: Post }) {
             {index > 0 ? "\n" : null}
             {/[A-Z]/.test(line) && line === line.toUpperCase() ? (
               <strong className="font-bold text-foreground">{line}</strong>
-            ) : line}
+            ) : line.split(/(\*\*[^*]+\*\*)/g).map((part, partIndex) => (
+              part.startsWith("**") && part.endsWith("**") ? (
+                <strong key={partIndex} className="font-bold text-foreground">{part.slice(2, -2)}</strong>
+              ) : part
+            ))}
           </Fragment>
         ))}
       </div>
